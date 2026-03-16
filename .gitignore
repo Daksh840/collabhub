@@ -1,0 +1,71 @@
+# ===========================
+# Dependencies
+# ===========================
+node_modules/
+.pnp
+.pnp.js
+
+# ===========================
+# Build & Output
+# ===========================
+dist/
+build/
+*.tsbuildinfo
+
+# ===========================
+# Environment Variables
+# ===========================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
+
+# ===========================
+# Expo / React Native
+# ===========================
+.expo/
+__generated__/
+ios/
+android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+
+# ===========================
+# Supabase
+# ===========================
+supabase/.branches
+supabase/.temp
+
+# ===========================
+# IDE & OS
+# ===========================
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.log
+
+# ===========================
+# Testing & Coverage
+# ===========================
+coverage/
+.jest/
+
+# ===========================
+# Misc
+# ===========================
+*.tgz
+.cache/
+tmp/
