@@ -1,28 +1,37 @@
 import React from 'react';
-import { View, type ViewProps } from 'react-native';
+import { View, ViewProps } from 'react-native';
 
 export interface CardProps extends ViewProps {
-  variant?: 'default' | 'elevated' | 'outlined';
+  variant?: 'default' | 'elevated' | 'outline';
+  padding?: 'none' | 'sm' | 'md' | 'lg';
 }
 
-/**
- * Card container component with visual variants.
- */
-export const Card: React.FC<CardProps> = ({
-  variant = 'default',
-  className = '',
+export function Card({
   children,
+  variant = 'default',
+  padding = 'md',
+  className = '',
   ...props
-}) => {
-  const variantClasses: Record<string, string> = {
-    default: 'bg-gray-900 rounded-2xl p-4',
-    elevated: 'bg-gray-900 rounded-2xl p-4 shadow-lg shadow-black/25',
-    outlined: 'bg-transparent border border-gray-700 rounded-2xl p-4',
+}: CardProps) {
+  const variantClasses = {
+    default: 'bg-surface-light',
+    elevated: 'bg-surface-light shadow-lg shadow-black/20',
+    outline: 'bg-transparent border border-gray-800',
+  };
+
+  const paddingClasses = {
+    none: 'p-0',
+    sm: 'p-3',
+    md: 'p-4',
+    lg: 'p-6',
   };
 
   return (
-    <View className={`${variantClasses[variant]} ${className}`} {...props}>
+    <View 
+      className={`rounded-2xl overflow-hidden ${variantClasses[variant]} ${paddingClasses[padding]} ${className}`}
+      {...props}
+    >
       {children}
     </View>
   );
-};
+}

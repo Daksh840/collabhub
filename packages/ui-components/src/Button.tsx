@@ -1,66 +1,74 @@
 import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, type TouchableOpacityProps } from 'react-native';
+import { TouchableOpacity, Text, ActivityIndicator, TouchableOpacityProps, View } from 'react-native';
 
 export interface ButtonProps extends TouchableOpacityProps {
-  title: string;
+  label: string;
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
-  isLoading?: boolean;
-  isDisabled?: boolean;
+  loading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
 }
 
-/**
- * Primary button component with variant and size support.
- * Styled via NativeWind classes.
- */
-export const Button: React.FC<ButtonProps> = ({
-  title,
+export function Button({
+  label,
   variant = 'primary',
   size = 'md',
-  isLoading = false,
-  isDisabled = false,
+  loading = false,
+  leftIcon,
+  rightIcon,
   className = '',
+  disabled,
   ...props
-}) => {
-  const baseClasses = 'items-center justify-center rounded-xl';
-
-  const variantClasses: Record<string, string> = {
-    primary: 'bg-violet-600 active:bg-violet-700',
-    secondary: 'bg-gray-800 active:bg-gray-900',
-    outline: 'border-2 border-violet-600 bg-transparent',
+}: ButtonProps) {
+  const baseClasses = 'flex-row items-center justify-center rounded-xl overflow-hidden';
+  
+  const variantClasses = {
+    primary: 'bg-primary',
+    secondary: 'bg-surface-light',
+    outline: 'bg-transparent border border-primary',
     ghost: 'bg-transparent',
   };
 
-  const sizeClasses: Record<string, string> = {
-    sm: 'px-4 py-2',
-    md: 'px-6 py-3',
-    lg: 'px-8 py-4',
+  const sizeClasses = {
+    sm: 'py-2 px-3',
+    md: 'py-3 px-4',
+    lg: 'py-4 px-6',
   };
 
-  const textVariantClasses: Record<string, string> = {
-    primary: 'text-white font-semibold',
-    secondary: 'text-white font-semibold',
-    outline: 'text-violet-600 font-semibold',
-    ghost: 'text-violet-600 font-medium',
+  const textVariantClasses = {
+    primary: 'text-white',
+    secondary: 'text-white',
+    outline: 'text-primary',
+    ghost: 'text-primary',
   };
 
-  const textSizeClasses: Record<string, string> = {
-    sm: 'text-sm',
-    md: 'text-base',
-    lg: 'text-lg',
+  const textSizeClasses = {
+    sm: 'text-sm font-semibold',
+    md: 'text-base font-bold',
+    lg: 'text-lg font-bold',
   };
+
+  const isDisabled = disabled || loading;
 
   return (
     <TouchableOpacity
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${isDisabled ? 'opacity-50' : ''} ${className}`}
-      disabled={isDisabled || isLoading}
+      disabled={isDisabled}
+      activeOpacity={0.8}
       {...props}
     >
-      {isLoading ? (
-        <ActivityIndicator color={variant === 'outline' || variant === 'ghost' ? '#7c3aed' : '#fff'} />
-      ) : (
-        <Text className={`${textVariantClasses[variant]} ${textSizeClasses[size]}`}>{title}</Text>
-      )}
+      {loading ? (
+        <ActivityIndicator color={variant === 'outline' || variant === 'ghost' ? '#1D4ED8' : '#FFFFFF'} className="mr-2" />
+      ) : leftIcon ? (
+        <View className="mr-2">{leftIcon}</View>
+      ) : null}
+      
+      <Text className={`${textVariantClasses[variant]} ${textSizeClasses[size]} text-center`}>
+        {label}
+      </Text>
+
+      {!loading && rightIcon && <View className="ml-2">{rightIcon}</View>}
     </TouchableOpacity>
   );
-};
+}

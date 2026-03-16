@@ -1,31 +1,53 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, ViewProps } from 'react-native';
 
-export interface BadgeProps {
+export interface BadgeProps extends ViewProps {
   label: string;
-  variant?: 'default' | 'success' | 'warning' | 'error' | 'info';
-  className?: string;
+  variant?: 'primary' | 'success' | 'warning' | 'danger' | 'neutral';
+  size?: 'sm' | 'md';
 }
 
-/**
- * Badge / chip component for status indicators and category tags.
- */
-export const Badge: React.FC<BadgeProps> = ({
+export function Badge({
   label,
-  variant = 'default',
+  variant = 'neutral',
+  size = 'sm',
   className = '',
-}) => {
-  const variantClasses: Record<string, string> = {
-    default: 'bg-gray-700',
-    success: 'bg-emerald-600',
-    warning: 'bg-amber-600',
-    error: 'bg-red-600',
-    info: 'bg-blue-600',
+  ...props
+}: BadgeProps) {
+  const variantClasses = {
+    primary: 'bg-primary/20 border border-primary/30',
+    success: 'bg-green-500/20 border border-green-500/30',
+    warning: 'bg-amber-500/20 border border-amber-500/30',
+    danger: 'bg-red-500/20 border border-red-500/30',
+    neutral: 'bg-gray-800 border border-gray-700',
+  };
+
+  const textVariantClasses = {
+    primary: 'text-primary-light',
+    success: 'text-green-400',
+    warning: 'text-amber-400',
+    danger: 'text-red-400',
+    neutral: 'text-gray-300',
+  };
+
+  const sizeClasses = {
+    sm: 'px-2 py-0.5 rounded-md',
+    md: 'px-3 py-1 rounded-lg',
+  };
+
+  const textSizeClasses = {
+    sm: 'text-[10px] font-bold uppercase tracking-wider',
+    md: 'text-xs font-bold uppercase tracking-wider',
   };
 
   return (
-    <View className={`rounded-full px-3 py-1 ${variantClasses[variant]} ${className}`}>
-      <Text className="text-xs font-medium text-white">{label}</Text>
+    <View 
+      className={`items-center justify-center ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      {...props}
+    >
+      <Text className={`${textVariantClasses[variant]} ${textSizeClasses[size]}`}>
+        {label}
+      </Text>
     </View>
   );
-};
+}

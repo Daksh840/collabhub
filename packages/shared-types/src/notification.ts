@@ -4,17 +4,19 @@
  */
 
 export enum NotificationType {
-  CAMPAIGN_INVITE = 'campaign_invite',
   APPLICATION_RECEIVED = 'application_received',
+  APPLICATION_SHORTLISTED = 'application_shortlisted',
   APPLICATION_ACCEPTED = 'application_accepted',
   APPLICATION_REJECTED = 'application_rejected',
-  CONTRACT_CREATED = 'contract_created',
-  MILESTONE_DUE = 'milestone_due',
-  MILESTONE_COMPLETED = 'milestone_completed',
-  PAYMENT_RECEIVED = 'payment_received',
+  CONTRACT_SENT = 'contract_sent',
+  CONTRACT_SIGNED_BY_INFLUENCER = 'contract_signed_by_influencer',
+  CONTRACT_FULLY_SIGNED = 'contract_fully_signed',
+  PAYMENT_ESCROWED = 'payment_escrowed',
   PAYMENT_RELEASED = 'payment_released',
   NEW_MESSAGE = 'new_message',
-  SYSTEM_ANNOUNCEMENT = 'system_announcement',
+  CAMPAIGN_EXPIRING = 'campaign_expiring',
+  REVIEW_REQUEST = 'review_request',
+  PRO_EXPIRING = 'pro_expiring',
 }
 
 export enum NotificationChannel {

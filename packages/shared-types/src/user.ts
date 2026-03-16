@@ -17,6 +17,12 @@ export enum AccountStatus {
   PENDING_VERIFICATION = 'pending_verification',
 }
 
+export enum OnboardingStatus {
+  NOT_STARTED = 'not_started',
+  IN_PROGRESS = 'in_progress',
+  COMPLETED = 'completed',
+}
+
 export interface User {
   id: string;
   authId: string;
@@ -31,7 +37,10 @@ export interface User {
   status: AccountStatus;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+  isOnboarded: boolean;
+  onboardingStatus: OnboardingStatus;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
+

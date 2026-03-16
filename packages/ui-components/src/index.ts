@@ -1,12 +1,7 @@
-/**
- * @collab-hub/ui-components
- *
- * Shared React Native components styled with NativeWind.
- * These are design-system primitives reused across the mobile app.
- */
+import { Button } from './Button';
+import { Input } from './Input';
+import { Card } from './Card';
+import { Avatar } from './Avatar';
+import { Badge } from './Badge';
 
-export { Button } from './Button';
-export { Input } from './Input';
-export { Card } from './Card';
-export { Avatar } from './Avatar';
-export { Badge } from './Badge';
+export { Button, Input, Card, Avatar, Badge };
