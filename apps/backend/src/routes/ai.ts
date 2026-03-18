@@ -1,9 +1,15 @@
 import { Router } from 'express';
+import { aiController } from '../controllers/ai.controller';
 import { authenticate } from '../middleware/auth';
-import * as aiController from '../controllers/ai.controller';
 
-export const aiRouter = Router();
+const router = Router();
 
-aiRouter.post('/match-influencers', authenticate, aiController.matchInfluencers);
-aiRouter.post('/generate-media-kit', authenticate, aiController.generateMediaKit);
-aiRouter.post('/suggest-campaign', authenticate, aiController.suggestCampaign);
+router.use(authenticate);
+
+router.get('/match-score', aiController.getMatchScore);
+router.get('/campaigns-for-influencer/:id', aiController.getRankedCampaigns);
+router.get('/influencers-for-campaign/:id', aiController.getRankedInfluencers);
+router.post('/generate-brief', aiController.generateBrief);
+router.post('/refresh-matches/:influencerId', aiController.refreshMatches);
+
+export { router as aiRouter };

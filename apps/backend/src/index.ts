@@ -11,14 +11,32 @@ import { env } from './config/env';
 import { errorHandler } from './middleware/errorHandler';
 import { apiRouter } from './routes';
 import { logger } from './utils/logger';
+import './workers'; // Initialize BullMQ workers
 
 const app = express();
 
 // ─── Security ──────────────────────────────────────────────────
 app.use(helmet());
+
+// CORS: Whitelist only known app domains
+const allowedOrigins = [
+  env.CORS_ORIGIN,
+  'https://admin.collabhub.app',
+  'https://collabhub.app',
+  'http://localhost:3000', // Admin dev
+  'http://localhost:8081', // Expo dev
+].filter(Boolean);
+
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (mobile apps, curl, etc.)
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
     credentials: true,
   }),
 );
@@ -26,13 +44,44 @@ app.use(
 // ─── Logging ───────────────────────────────────────────────────
 app.use(morgan('dev'));
 
+// ─── Webhooks (Must be parsed as Raw before express.json) ──────
+import { webhookRouter } from './routes/webhooks';
+app.use('/api/v1/webhooks', express.raw({ type: 'application/json' }), webhookRouter);
+
 // ─── Body Parsing ──────────────────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // ─── Health Check ──────────────────────────────────────────────
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+app.get('/health', async (_req, res) => {
+  const checks: Record<string, string> = { status: 'ok' };
+
+  // DB connectivity
+  try {
+    const { supabaseAdmin } = await import('./config/supabase');
+    const { error } = await supabaseAdmin.from('users').select('id', { count: 'exact', head: true });
+    checks.db = error ? 'error' : 'connected';
+  } catch {
+    checks.db = 'unreachable';
+  }
+
+  // Redis connectivity
+  try {
+    const { default: IORedis } = await import('ioredis');
+    const redis = new IORedis(env.REDIS_URL, { connectTimeout: 2000, lazyConnect: true });
+    await redis.connect();
+    await redis.ping();
+    checks.redis = 'connected';
+    await redis.quit();
+  } catch {
+    checks.redis = 'unreachable';
+  }
+
+  const isHealthy = checks.db === 'connected';
+  checks.version = '1.0.0';
+  checks.timestamp = new Date().toISOString();
+
+  res.status(isHealthy ? 200 : 503).json(checks);
 });
 
 // ─── API Routes ────────────────────────────────────────────────

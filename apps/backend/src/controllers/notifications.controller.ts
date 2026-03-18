@@ -1,33 +1,60 @@
 import { Request, Response, NextFunction } from 'express';
+import { notificationsService } from '../services/notifications.service';
+import { AuthenticatedRequest } from '../middleware/auth';
 
 /** GET /api/v1/notifications */
-export async function listNotifications(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function listNotifications(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: List user's notifications with pagination
-    res.json({ data: [], total: 0 });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const page = parseInt(req.query.page as string) || 1;
+    const pageSize = parseInt(req.query.pageSize as string) || 20;
+
+    const notifications = await notificationsService.listNotifications(userId, page, pageSize);
+    res.json(notifications);
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** PATCH /api/v1/notifications/:id/read */
-export async function markAsRead(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function markAsRead(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Mark single notification as read
+    const { id } = req.params;
+    const userId = req.userId!;
+
+    await notificationsService.markAsRead(id, userId);
     res.json({ message: 'Notification marked as read' });
-  } catch (err) { next(err); }
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** PATCH /api/v1/notifications/read-all */
-export async function markAllAsRead(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function markAllAsRead(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Mark all notifications as read
+    const userId = req.userId!;
+
+    await notificationsService.markAllAsRead(userId);
     res.json({ message: 'All notifications marked as read' });
-  } catch (err) { next(err); }
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** POST /api/v1/notifications/register-token */
-export async function registerPushToken(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function registerPushToken(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Register device push token (Expo/OneSignal)
-    res.json({ message: 'Push token registered' });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const { token, platform } = req.body;
+
+    if (!token) {
+      res.status(400).json({ error: 'Push token is required' });
+      return;
+    }
+
+    await notificationsService.registerPushToken(userId, token, platform || 'unknown');
+    res.json({ message: 'Push token registered successfully' });
+  } catch (err) { 
+    next(err); 
+  }
 }

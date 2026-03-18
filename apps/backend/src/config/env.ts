@@ -23,6 +23,7 @@ export const env = {
   // Server
   PORT: parseInt(optionalEnv('PORT', '3001'), 10),
   NODE_ENV: optionalEnv('NODE_ENV', 'development') as 'development' | 'production' | 'test',
+  REDIS_URL: optionalEnv('REDIS_URL', 'redis://localhost:6379'),
 
   // Supabase
   SUPABASE_URL: requireEnv('SUPABASE_URL'),

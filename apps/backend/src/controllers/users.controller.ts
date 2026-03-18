@@ -1,57 +1,86 @@
 import { Request, Response, NextFunction } from 'express';
+import { usersService } from '../services/users.service';
+import { AuthenticatedRequest } from '../middleware/auth';
 
 /** GET /api/v1/users/me */
-export async function getCurrentUser(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getCurrentUser(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Fetch authenticated user's profile
-    res.json({ data: null });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const user = await usersService.getCurrentUser(userId);
+    res.json({ data: user });
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** PUT /api/v1/users/me */
-export async function updateProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updateProfile(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Update user profile
-    res.json({ message: 'Profile updated' });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const payload = req.body;
+    
+    const user = await usersService.updateProfile(userId, payload);
+    res.json({ message: 'Profile updated', data: user });
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** GET /api/v1/users/me/influencer */
-export async function getInfluencerProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getInfluencerProfile(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Fetch influencer-specific profile
-    res.json({ data: null });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const profile = await usersService.getInfluencerProfile(userId);
+    res.json({ data: profile });
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** PUT /api/v1/users/me/influencer */
-export async function updateInfluencerProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updateInfluencerProfile(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Update influencer profile (social accounts, categories, etc.)
-    res.json({ message: 'Influencer profile updated' });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const payload = req.body;
+    
+    const profile = await usersService.updateInfluencerProfile(userId, payload);
+    res.json({ message: 'Influencer profile updated', data: profile });
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** GET /api/v1/users/me/brand */
-export async function getBrandProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function getBrandProfile(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Fetch brand-specific profile
-    res.json({ data: null });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const profile = await usersService.getBrandProfile(userId);
+    res.json({ data: profile });
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** PUT /api/v1/users/me/brand */
-export async function updateBrandProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function updateBrandProfile(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Update brand profile (company info, Stripe account, etc.)
-    res.json({ message: 'Brand profile updated' });
-  } catch (err) { next(err); }
+    const userId = req.userId!;
+    const payload = req.body;
+    
+    const profile = await usersService.updateBrandProfile(userId, payload);
+    res.json({ message: 'Brand profile updated', data: profile });
+  } catch (err) { 
+    next(err); 
+  }
 }
 
 /** GET /api/v1/users/:id */
 export async function getUserById(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    // TODO: Fetch public user profile by ID
-    res.json({ data: null });
-  } catch (err) { next(err); }
+    const { id } = req.params;
+    const user = await usersService.getUserById(id);
+    res.json({ data: user });
+  } catch (err) { 
+    next(err); 
+  }
 }

@@ -1,0 +1,46 @@
+src/controllers/ai.controller.ts(46,71): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/controllers/ai.controller.ts(56,71): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/controllers/ai.controller.ts(86,59): error TS2322: Type 'Redis' is not assignable to type 'ConnectionOptions'.
+  Type 'Redis' is not assignable to type 'ClusterOptions | Redis | Cluster'.
+    Type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.10.0/node_modules/ioredis/built/Redis").default' is not assignable to type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.9.3/node_modules/ioredis/built/Redis").default'.
+      Types of property 'options' are incompatible.
+        Type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.10.0/node_modules/ioredis/built/redis/RedisOptions").RedisOptions' is not assignable to type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.9.3/node_modules/ioredis/built/redis/RedisOptions").RedisOptions'.
+          Type 'RedisOptions' is not assignable to type 'CommonRedisOptions'.
+            Types of property 'Connector' are incompatible.
+              Type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.10.0/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined' is not assignable to type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.9.3/node_modules/ioredis/built/connectors/ConnectorConstructor").default | undefined'.
+                Type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.10.0/node_modules/ioredis/built/connectors/ConnectorConstructor").default' is not assignable to type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.9.3/node_modules/ioredis/built/connectors/ConnectorConstructor").default'.
+                  Type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.10.0/node_modules/ioredis/built/connectors/AbstractConnector").default' is not assignable to type 'import("F:/Collabhub/collab-hub/node_modules/.pnpm/ioredis@5.9.3/node_modules/ioredis/built/connectors/AbstractConnector").default'.
+                    Property 'connecting' is protected but type 'AbstractConnector' is not a class derived from 'AbstractConnector'.
+src/controllers/messages.controller.ts(4,29): error TS2307: Cannot find module '@collab-hub/shared-types' or its corresponding type declarations.
+src/controllers/messages.controller.ts(26,68): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/controllers/messages.controller.ts(67,7): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/controllers/messages.controller.ts(86,38): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/controllers/notifications.controller.ts(25,43): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/controllers/users.controller.ts(81,49): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/routes/messages.ts(8,75): error TS2551: Property 'getConversation' does not exist on type 'typeof import("F:/Collabhub/collab-hub/apps/backend/src/controllers/messages.controller")'. Did you mean 'createConversation'?
+src/routes/payments.ts(10,74): error TS2339: Property 'onboardStripeConnect' does not exist on type 'typeof import("F:/Collabhub/collab-hub/apps/backend/src/controllers/payments.controller")'.
+src/services/ai.service.ts(94,34): error TS2532: Object is possibly 'undefined'.
+src/services/ai.service.ts(147,31): error TS2532: Object is possibly 'undefined'.
+src/services/ai.service.ts(183,23): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(48,14): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(356,23): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(356,33): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(357,18): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(357,28): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(358,18): error TS2532: Object is possibly 'undefined'.
+src/services/ai/matching.service.ts(358,28): error TS2532: Object is possibly 'undefined'.
+src/services/mediakit.service.ts(50,31): error TS2532: Object is possibly 'undefined'.
+src/services/messages.service.ts(6,29): error TS2307: Cannot find module '@collab-hub/shared-types' or its corresponding type declarations.
+src/services/notifications.service.ts(6,34): error TS2307: Cannot find module '@collab-hub/shared-types' or its corresponding type declarations.
+src/services/payments.service.ts(8,60): error TS2307: Cannot find module '@collab-hub/shared-types' or its corresponding type declarations.
+src/services/payments.service.ts(190,32): error TS2339: Property 'email' does not exist on type '{ email: any; first_name: any; last_name: any; }[]'.
+src/services/payments.service.ts(196,36): error TS2339: Property 'first_name' does not exist on type '{ email: any; first_name: any; last_name: any; }[]'.
+src/services/payments.service.ts(196,66): error TS2339: Property 'last_name' does not exist on type '{ email: any; first_name: any; last_name: any; }[]'.
+src/services/users.service.ts(6,26): error TS2307: Cannot find module '@collab-hub/shared-types' or its corresponding type declarations.

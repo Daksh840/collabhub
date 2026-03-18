@@ -1,12 +1,9 @@
-/**
- * Stripe client initialization.
- * Uses the secret key for server-side payment operations.
- */
-
 import Stripe from 'stripe';
-import { env } from './env';
 
-export const stripe = new Stripe(env.STRIPE_SECRET_KEY, {
-  apiVersion: '2024-04-10',
-  typescript: true,
+if (!process.env.STRIPE_SECRET_KEY) {
+  console.warn('⚠️ WARNING: STRIPE_SECRET_KEY is missing from .env');
+}
+
+export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+  apiVersion: '2023-10-16' as any,
 });
