@@ -15,19 +15,31 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "bundleIdentifier": "com.collabhub.app",
+      "buildNumber": "1",
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "CollabHub needs camera access to capture photos for your profile and content.",
-        "NSPhotoLibraryUsageDescription": "CollabHub needs photo library access to upload images for campaigns."
+        "NSPhotoLibraryUsageDescription": "CollabHub needs photo library access to upload images for campaigns and portfolios.",
+        "NSFaceIDUsageDescription": "CollabHub uses Face ID to securely authenticate payments.",
+        "UIBackgroundModes": ["remote-notification"]
       }
     },
     "android": {
       "package": "com.collabhub.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0f0a1e"
       },
-      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE"]
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -43,14 +55,31 @@
           "icon": "./assets/notification-icon.png",
           "color": "#7c3aed"
         }
-      ]
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "organization": "collabhub",
+          "project": "collabhub-mobile"
+        }
+      ],
+      "sentry-expo"
     ],
+    "updates": {
+      "url": "https://u.expo.dev/b5825704-206e-4e47-a8b2-132d4b9758cb"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
     "experiments": {
       "typedRoutes": true
     },
     "extra": {
       "router": {
         "origin": false
+      },
+      "eas": {
+        "projectId": "b5825704-206e-4e47-a8b2-132d4b9758cb"
       }
     }
   }

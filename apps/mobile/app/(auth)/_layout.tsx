@@ -1,6 +1,5 @@
 /**
- * Auth group layout — renders auth screens (login, register) in a stack.
- * Users who are not authenticated are directed here.
+ * Auth group layout — renders auth screens in a stack with gradient styling.
  */
 
 import { Stack } from 'expo-router';

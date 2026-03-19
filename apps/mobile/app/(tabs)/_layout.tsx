@@ -1,10 +1,11 @@
 /**
  * Tab layout — main app navigation with bottom tabs.
- * Tabs: Home, Explore, Campaigns, Messages, Profile.
+ * Conditionally renders tabs based on user role (influencer vs brand).
  */
 
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuthStore } from '../../src/stores/authStore';
 
 type TabIconProps = {
   color: string;
@@ -12,6 +13,9 @@ type TabIconProps = {
 };
 
 export default function TabLayout() {
+  const role = useAuthStore((s) => s.role);
+  const isBrand = role === 'brand';
+
   return (
     <Tabs
       screenOptions={{
@@ -41,15 +45,8 @@ export default function TabLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color, size }: TabIconProps) => (
-            <Ionicons name="search" size={size} color={color} />
-          ),
-        }}
-      />
+
+      {/* Brand: Campaigns tab | Influencer: Discover tab */}
       <Tabs.Screen
         name="campaigns"
         options={{
@@ -57,15 +54,70 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }: TabIconProps) => (
             <Ionicons name="megaphone" size={size} color={color} />
           ),
+          href: isBrand ? '/(tabs)/campaigns' : null,
         }}
       />
       <Tabs.Screen
-        name="messages"
+        name="discover"
+        options={{
+          title: 'Discover',
+          tabBarIcon: ({ color, size }: TabIconProps) => (
+            <Ionicons name="search" size={size} color={color} />
+          ),
+          href: !isBrand ? '/(tabs)/discover' : null,
+        }}
+      />
+
+      {/* Brand: Discover Influencers | Influencer: Applications */}
+      <Tabs.Screen
+        name="discover-influencers"
+        options={{
+          title: 'Discover',
+          tabBarIcon: ({ color, size }: TabIconProps) => (
+            <Ionicons name="people" size={size} color={color} />
+          ),
+          href: isBrand ? '/(tabs)/discover-influencers' : null,
+        }}
+      />
+      <Tabs.Screen
+        name="applications"
+        options={{
+          title: 'Applications',
+          tabBarIcon: ({ color, size }: TabIconProps) => (
+            <Ionicons name="document-text" size={size} color={color} />
+          ),
+          href: !isBrand ? '/(tabs)/applications' : null,
+        }}
+      />
+
+      <Tabs.Screen
+        name="../(app)/messages/index"
         options={{
           title: 'Messages',
           tabBarIcon: ({ color, size }: TabIconProps) => (
             <Ionicons name="chatbubbles" size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="../(app)/notifications/index"
+        options={{
+          title: 'Alerts',
+          tabBarIcon: ({ color, size }: TabIconProps) => (
+            <Ionicons name="notifications" size={size} color={color} />
+          ),
+        }}
+      />
+
+      {/* Brand: Account | Influencer: Profile */}
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: 'Account',
+          tabBarIcon: ({ color, size }: TabIconProps) => (
+            <Ionicons name="settings" size={size} color={color} />
+          ),
+          href: isBrand ? '/(tabs)/account' : null,
         }}
       />
       <Tabs.Screen
@@ -75,6 +127,15 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }: TabIconProps) => (
             <Ionicons name="person" size={size} color={color} />
           ),
+          href: !isBrand ? '/(tabs)/profile' : null,
+        }}
+      />
+
+      {/* Hidden: brand-home is rendered inside index.tsx, not its own tab */}
+      <Tabs.Screen
+        name="brand-home"
+        options={{
+          href: null,
         }}
       />
     </Tabs>
