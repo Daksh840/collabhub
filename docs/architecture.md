@@ -83,6 +83,44 @@ CollabHub is an AI-powered micro-influencer marketplace that connects brands/age
 3. Mobile app receives event via WebSocket subscription → updates UI
 4. Push notification sent via OneSignal to offline participants
 
+## Database Architecture (ERD)
+
+The PostgreSQL database is organized around unified authentication with role-based extensions.
+
+### Core Entities
+- **`auth.users`**: Supabase managed authentication (email/password, OAuth).
+- **`profiles`**: Application-level base user representation (1:1 with auth.users). Includes `id`, `role` (influencer, brand, admin), `full_name`, `avatar_url`.
+- **`influencer_profiles`**: Extended profile for creators (1:1 with profiles). Contains social metrics, demographics, `price_per_post`, and `ai_embedding` vector for matching.
+- **`brand_profiles`**: Extended profile for companies (1:1 with profiles). Contains `company_name`, `stripe_customer_id`, and subscription tier.
+
+### Campaign Lifecycle
+- **`campaigns`**: Created by Brands (1:N from brand_profiles). Defines requirements, budget, deliverables, and dates.
+- **`applications`**: Connects Influencers to Campaigns (M:N mapping). Stores the pitch, proposed rate, and `ai_match_score`.
+- **`contracts`**: Formalizes an accepted application (1:1 with applications). Stores `agreed_rate`, payment breakdown, deliverables checklist, and signature timestamps.
+
+### Financials & Communication
+- **`payments`**: Tracks escrow holds and payouts (1:N from contracts). Integrates Stripe Intents and Transfers.
+- **`conversations` & `messages`**: Links an application to a chat thread.
+- **`reviews`**: Post-contract 1-5 star ratings between brand and influencer.
+- **`notifications`**: General alerts linking to app events.
+
+### Relationships Summary
+```
+profiles -------(1:1)------- influencer_profiles
+         -------(1:1)------- brand_profiles
+
+brand_profiles  -----(1:N)---- campaigns
+campaigns       -----(1:N)---- applications
+influencer_prof -----(1:N)---- applications
+
+applications    -----(1:1)---- contracts
+applications    -----(1:1)---- conversations
+
+contracts       -----(1:N)---- payments
+contracts       -----(1:N)---- reviews
+conversations   -----(1:N)---- messages
+```
+
 ## Monorepo Structure
 
 ```
