@@ -1,5 +1,6 @@
 import { openai } from '../../config/openai';
 import { createAppError } from '../../middleware/errorHandler';
+import { logger } from '../../utils/logger';
 
 interface CampaignDraft {
   title: string;
@@ -52,7 +53,7 @@ ${rawInput.target_audience ? `Target Audience: ${rawInput.target_audience.join('
 
       return generatedText;
     } catch (error) {
-      console.error('generateCampaignBrief error:', error);
+      logger.error('generateCampaignBrief error', { error });
       throw createAppError('Failed to generate AI campaign brief', 500);
     }
   }

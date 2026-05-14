@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { DollarSign, AlertTriangle, ArrowUpRight } from "lucide-react"
+import { AlertTriangle } from "lucide-react"
 
 const transactions = [
   { id: "TXN-9001", type: "escrow_hold", campaign: "Summer Collection", from: "LuxStyle", amount: "$5,000", status: "held", date: "2024-05-12" },

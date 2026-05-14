@@ -8,14 +8,39 @@ import { Session, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { api } from '../services/api';
 
+export type UserRole = 'influencer' | 'brand' | 'admin';
+
+export interface InfluencerRoleProfile {
+  niches?: string[];
+  total_followers?: number;
+  rating?: number;
+  total_campaigns_completed?: number;
+  total_earnings?: number;
+  [key: string]: unknown;
+}
+
+export interface BrandRoleProfile {
+  company_name?: string;
+  industry?: string;
+  website?: string;
+  [key: string]: unknown;
+}
+
+export type RoleProfile = InfluencerRoleProfile | BrandRoleProfile | Record<string, unknown>;
+
 export interface UserProfile {
   id: string;
-  role: 'influencer' | 'brand' | 'admin';
+  role: UserRole;
   full_name: string;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
   avatar_url: string | null;
   is_verified: boolean;
   onboarding_completed: boolean;
-  roleProfile: any | null;
+  roleProfile: RoleProfile | null;
+  // Allow additional API-shaped fields without strict typing.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }
 
@@ -23,7 +48,7 @@ interface AuthState {
   user: SupabaseUser | null;
   session: Session | null;
   userProfile: UserProfile | null;
-  role: 'influencer' | 'brand' | 'admin' | null;
+  role: UserRole | null;
   isLoading: boolean;
   isOnboarded: boolean;
 
@@ -50,7 +75,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({
       session,
       user: session?.user ?? null,
-      role: (session?.user?.user_metadata?.role as any) ?? null,
+      role: ((session?.user?.user_metadata?.role as UserRole | undefined) ?? null),
     }),
 
   setUserProfile: (profile) =>
@@ -68,7 +93,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({
         session: data.session,
         user: data.user,
-        role: (data.user?.user_metadata?.role as any) ?? null,
+        role: ((data.user?.user_metadata?.role as UserRole | undefined) ?? null),
       });
       await get().fetchUserProfile();
     } finally {
@@ -124,7 +149,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({
           session,
           user: session.user,
-          role: (session.user?.user_metadata?.role as any) ?? null,
+          role: ((session.user?.user_metadata?.role as UserRole | undefined) ?? null),
         });
         await get().fetchUserProfile();
       }

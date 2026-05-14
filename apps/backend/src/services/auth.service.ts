@@ -5,6 +5,7 @@
 
 import { supabaseAdmin } from '../config/supabase';
 import { createAppError } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
 
 export const authService = {
   /**
@@ -74,7 +75,7 @@ export const authService = {
     });
 
     if (verifyError) {
-      console.error('Failed to send verification email:', verifyError.message);
+      logger.error('Failed to send verification email', { error: verifyError.message });
     }
 
     return {
@@ -180,7 +181,7 @@ export const authService = {
     const { error } = await supabaseAdmin.auth.admin.signOut(userId);
     if (error) {
       // Some Supabase versions don't support admin signOut – fallback gracefully
-      console.warn('Server-side signOut warning:', error.message);
+      logger.warn('Server-side signOut warning', { error: error.message });
     }
     return { message: 'Logged out successfully' };
   },
@@ -195,7 +196,7 @@ export const authService = {
 
     if (error) {
       // Don't leak whether the email exists
-      console.error('Password reset error:', error.message);
+      logger.error('Password reset error', { error: error.message });
     }
 
     // Always return success to prevent email enumeration

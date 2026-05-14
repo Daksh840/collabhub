@@ -43,9 +43,12 @@ module.exports = {
     // Allow require() in config files (CJS)
     "@typescript-eslint/no-var-requires": "off",
 
-    "@typescript-eslint/no-explicit-any": "off",
+    // Surface `any` as warnings — should be removed where possible, never blocking CI.
+    "@typescript-eslint/no-explicit-any": "warn",
     "react/no-unescaped-entities": "off",
-    "no-empty": "off",
+    // Empty catch blocks are allowed when they document intent via comment
+    // (used for optional native modules and graceful-degradation paths).
+    "no-empty": ["error", { "allowEmptyCatch": true }],
   },
   ignorePatterns: [
     "node_modules/",

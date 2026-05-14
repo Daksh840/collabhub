@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Flag, MoreHorizontal, Pause, CheckCircle } from "lucide-react"
+import { Flag, Pause } from "lucide-react"
 
 const campaigns = [
   { id: "C-2201", title: "Summer Fashion Haul", brand: "LuxStyle", status: "active", influencers: 8, budget: "$12,000", created: "2024-04-01" },

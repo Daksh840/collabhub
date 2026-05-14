@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Button, ActivityIndicator, Alert, StyleSheet } from 'react-native';
-import RazorpayCheckout from 'react-native-razorpay';
+import RazorpayCheckout, { RazorpaySuccess, RazorpayError } from 'react-native-razorpay';
 import { env } from '../config/env';
 
 interface RazorpayCheckoutProps {
@@ -11,8 +11,8 @@ interface RazorpayCheckoutProps {
   userName: string;
   userEmail: string;
   userContact: string;
-  onSuccess: (data: any) => void;
-  onFailure: (error: any) => void;
+  onSuccess: (data: RazorpaySuccess) => void;
+  onFailure: (error: RazorpayError) => void;
 }
 
 export const CollabRazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
@@ -38,10 +38,10 @@ export const CollabRazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
       theme: { color: '#534AB7' }
     };
 
-    RazorpayCheckout.open(options).then((data: any) => {
+    RazorpayCheckout.open(options).then((data) => {
       setLoading(false);
       onSuccess(data);
-    }).catch((error: any) => {
+    }).catch((error: RazorpayError) => {
       setLoading(false);
       Alert.alert('Payment Failed', `Code: ${error.code} | Description: ${error.description}`);
       onFailure(error);

@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { CheckCircle, Clock } from "lucide-react"
 
 const disputes = [
   {

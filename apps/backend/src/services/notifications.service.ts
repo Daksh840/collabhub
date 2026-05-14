@@ -5,6 +5,7 @@
 import { supabaseAdmin } from '../config/supabase';
 import { NotificationType } from '@collab-hub/shared-types';
 import { createAppError } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
 
 import { Expo, ExpoPushMessage } from 'expo-server-sdk';
 import { Resend } from 'resend';
@@ -122,7 +123,7 @@ export const notificationsService = {
       .single();
 
     if (error) {
-       console.error(`Failed to insert notification into DB:`, error);
+       logger.error('Failed to insert notification into DB', { error });
     }
 
     // 3. Send Push via Expo
@@ -163,7 +164,7 @@ export const notificationsService = {
         await expo.sendPushNotificationsAsync(chunk);
       }
     } catch (e) {
-      console.error('Expo push error:', e);
+      logger.error('Expo push error', { error: e });
     }
   },
 
@@ -186,7 +187,7 @@ export const notificationsService = {
         html,
       });
     } catch (e) {
-      console.error('Resend email error:', e);
+      logger.error('Resend email error', { error: e });
     }
   },
 
@@ -238,7 +239,7 @@ export const notificationsService = {
 
     if (error) {
       // Create table if it doesn't exist yet for the MVP
-      console.warn('Push token tracking table might not exist yet:', error.message);
+      logger.warn('Push token tracking table might not exist yet', { error: error.message });
     }
   }
 };

@@ -4,6 +4,7 @@ import puppeteer from 'puppeteer';
 import crypto from 'crypto';
 import { notificationsService } from './notifications.service';
 import { NotificationType } from '@collab-hub/shared-types';
+import { logger } from '../utils/logger';
 
 export interface ContractDetails {
   id: string;
@@ -111,7 +112,7 @@ export const contractService = {
       });
     }
 
-    console.log(`[Contract] Sent contract ${contractId} to influencer.`);
+    logger.info('Contract sent to influencer', { contractId });
   },
 
   /**
@@ -147,7 +148,7 @@ export const contractService = {
       })
       .eq('id', contractId);
 
-    console.log(`[Contract] Influencer requested changes on ${contractId}: ${requestedChanges}`);
+    logger.info('Contract change requested by influencer', { contractId, requestedChanges });
   },
 
   /**
@@ -177,7 +178,7 @@ export const contractService = {
       .update({ status: 'sent', terms: mergedTerms })
       .eq('id', contractId);
 
-    console.log(`[Contract] Brand updated terms and re-sent contract ${contractId}`);
+    logger.info('Contract terms updated and re-sent', { contractId });
   },
 
   /**
@@ -230,7 +231,7 @@ export const contractService = {
     if (updatedContract.status === 'active') {
       // Trigger Razorpay escrow: create order for the agreed_rate amount
       // await paymentService.createEscrowPayment(updatedContract.id);
-      console.log(`[Contract] Contract ${contractId} fully signed! Triggering Razorpay escrow workflow.`);
+      logger.info('Contract fully signed, triggering Razorpay escrow workflow', { contractId });
       
       // Notify BOTH parties
       await notificationsService.notify(contract.campaigns.brand_id, NotificationType.CONTRACT_FULLY_SIGNED, {
@@ -338,7 +339,7 @@ export const contractService = {
       
       return Buffer.from(pdfBuffer);
     } catch (err) {
-      console.error('PDF Generation Error:', err);
+      logger.error('PDF generation error', { error: err });
       throw createAppError('Failed to generate PDF document', 500);
     }
   }

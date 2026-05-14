@@ -1,5 +1,6 @@
 import Redis from 'ioredis';
 import { env } from './env';
+import { logger } from '../utils/logger';
 
 // Create a singleton instance of the Redis client
 export const redis = new Redis(env.REDIS_URL, {
@@ -8,9 +9,9 @@ export const redis = new Redis(env.REDIS_URL, {
 });
 
 redis.on('error', (err) => {
-  console.error('Redis connection error:', err);
+  logger.error('Redis connection error', { error: err });
 });
 
 redis.on('connect', () => {
-  console.log('✅ Connected to Redis successfully');
+  logger.info('Connected to Redis successfully');
 });

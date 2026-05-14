@@ -6,6 +6,7 @@
 import { openai, AI_MODEL } from '../config/openai';
 import { supabaseAdmin } from '../config/supabase';
 import { createAppError } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
 
 export const aiService = {
   /**
@@ -112,7 +113,7 @@ export const aiService = {
       return topMatches;
 
     } catch (err) {
-      console.error('Failed to parse GPT response:', err);
+      logger.error('Failed to parse GPT response', { error: err });
       // Fallback: return unscored list
       return influencers.slice(0, limit);
     }

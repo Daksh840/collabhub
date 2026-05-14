@@ -20,7 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { MoreHorizontal, Shield, Star, Briefcase, Search, Ban, CheckCircle, Trash2, UserCog } from "lucide-react"
+import { Shield, Star, Briefcase, Search, Ban, CheckCircle, Trash2, UserCog } from "lucide-react"
 
 interface UserProfile {
   id: string;
@@ -34,7 +34,7 @@ interface UserProfile {
 
 export default function UsersPage() {
   const [allUsers, setAllUsers] = useState<UserProfile[]>([])
-  const [loading, setLoading] = useState(true)
+  const [, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterRole, setFilterRole] = useState<string>('all')
   const [filterStatus, setFilterStatus] = useState<string>('all')
@@ -54,7 +54,15 @@ export default function UsersPage() {
         `)
       
       if (data && !error) {
-        const mappedUsers = data.map((u: any) => {
+        type UserRow = {
+          id: string;
+          email: string;
+          role: string;
+          created_at: string;
+          influencers?: { first_name?: string; last_name?: string; status?: string; location?: string } | Array<{ first_name?: string; last_name?: string; status?: string; location?: string }>;
+          brands?: { company_name?: string; status?: string; location?: string } | Array<{ company_name?: string; status?: string; location?: string }>;
+        };
+        const mappedUsers = (data as UserRow[]).map((u) => {
           let name = 'Unknown'
           let status = 'active'
           let country = 'Unknown'

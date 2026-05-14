@@ -59,6 +59,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
+    "babel-plugin-transform-remove-console": "^6.9.4",
     "@collab-hub/shared-types": "workspace:*",
     "@collab-hub/ui-components": "workspace:*",
     "@testing-library/react-native": "^12.5.0",

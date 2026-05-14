@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../config/supabase';
 import { createAppError } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
 
 export const influencerService = {
   async getProfile(userId: string) {
@@ -42,7 +43,7 @@ export const influencerService = {
       .limit(5);
 
     if (appError && appError.code !== '42P01') {
-       console.error('Error fetching applications:', appError);
+       logger.error('Error fetching applications', { error: appError });
     }
 
     // 3. Get recommended "Campaigns for you" using AI matching
@@ -51,7 +52,7 @@ export const influencerService = {
       const { matchingService } = await import('./ai/matching.service');
       recommended = await matchingService.rankCampaignsForInfluencer(profile.id, 5);
     } catch (recError) {
-      console.error('Failed to get AI recommendations, falling back to newest campaigns:', recError);
+      logger.error('Failed to get AI recommendations, falling back to newest campaigns', { error: recError });
       const { data } = await supabaseAdmin
         .from('campaigns')
         .select('id, title, brand_id, platform, content_type, budget_min, budget_max, currency, application_deadline, brand_profiles(company_name, logo_url)')

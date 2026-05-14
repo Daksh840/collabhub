@@ -2,6 +2,7 @@ import { supabaseAdmin } from '../../config/supabase';
 import { openai } from '../../config/openai';
 import { redis } from '../../config/redis';
 import { createAppError } from '../../middleware/errorHandler';
+import { logger } from '../../utils/logger';
 
 export interface FactorScores {
   niche: number;      // 30%
@@ -47,7 +48,7 @@ export const matchingService = {
       });
       return response.data[0]?.embedding || [];
     } catch (error) {
-      console.error('generateEmbedding error:', error);
+      logger.error('generateEmbedding error', { error });
       throw createAppError('Failed to generate embeddings', 500);
     }
   },

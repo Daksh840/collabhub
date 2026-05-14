@@ -21,6 +21,15 @@ declare module 'react-native-razorpay' {
     razorpay_signature: string;
   }
 
+  export interface RazorpayError {
+    code: number | string;
+    description: string;
+    source?: string;
+    step?: string;
+    reason?: string;
+    metadata?: Record<string, unknown>;
+  }
+
   export default class RazorpayCheckout {
     static open(options: RazorpayOptions): Promise<RazorpaySuccess>;
   }

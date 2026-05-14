@@ -1,9 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Activity, DollarSign, Users, Briefcase, AlertTriangle, TrendingUp, ArrowUpRight, ArrowDownRight } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { DollarSign, Users, Briefcase, AlertTriangle, ArrowUpRight } from 'lucide-react'
 
 // Simple bar chart component to avoid the placeholder stub
 function MiniBarChart({ data }: { data: { label: string; value: number; color: string }[] }) {

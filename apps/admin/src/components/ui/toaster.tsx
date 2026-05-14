@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { Cross2Icon } from "@radix-ui/react-icons"
+import { X as Cross2Icon } from "lucide-react"
 
 // A simple standalone toaster that doesn't depend on missing hook/context files.
 // For production, you could replace this with react-hot-toast or sonner.

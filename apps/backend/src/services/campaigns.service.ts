@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../config/supabase';
 import { createAppError } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
 
 export interface CampaignFilterOptions {
   page: number;
@@ -249,7 +250,7 @@ export const campaignsService = {
     const { data, count, error } = await query.range(from, to);
 
     if (error) {
-      console.error(error);
+      logger.error('Failed to fetch campaigns', { error });
       throw createAppError('Failed to fetch campaigns', 500);
     }
 
@@ -388,7 +389,7 @@ export const campaignsService = {
       .single();
 
     if (error) {
-      console.error('Create campaign error:', error);
+      logger.error('Create campaign error', { error });
       throw createAppError('Failed to create campaign', 500);
     }
 
@@ -408,7 +409,7 @@ export const campaignsService = {
       .single();
 
     if (error) {
-      console.error('Update campaign error:', error);
+      logger.error('Update campaign error', { error });
       throw createAppError('Failed to update campaign or unauthorized', 400);
     }
 

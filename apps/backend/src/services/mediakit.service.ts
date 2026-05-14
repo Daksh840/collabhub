@@ -3,6 +3,7 @@ import { createAppError } from '../middleware/errorHandler';
 // Temporarily use OpenAI for generation
 import { openai } from '../config/openai';
 import PDFDocument from 'pdfkit';
+import { logger } from '../utils/logger';
 
 export const mediakitService = {
   /**
@@ -105,7 +106,7 @@ export const mediakitService = {
       });
 
     if (uploadError) {
-      console.error('Storage upload error:', uploadError);
+      logger.error('Storage upload error', { error: uploadError });
       throw createAppError('Failed to upload Media Kit', 500);
     }
 

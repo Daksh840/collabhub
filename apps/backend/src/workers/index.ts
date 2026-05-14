@@ -1,6 +1,7 @@
 import { Worker, Job } from 'bullmq';
 import { redis } from '../config/redis';
 import { matchingService } from '../services/ai/matching.service';
+import { logger } from '../utils/logger';
 
 /**
  * Worker: embedding_update_queue
@@ -12,13 +13,13 @@ export const embeddingWorker = new Worker(
     try {
       if (job.name === 'update_inf_embedding') {
         await matchingService.updateInfluencerEmbedding(job.data.influencerId);
-        console.log(`[Worker] Updated embedding for influencer: ${job.data.influencerId}`);
+        logger.info('Worker: updated influencer embedding', { influencerId: job.data.influencerId });
       } else if (job.name === 'update_camp_embedding') {
         await matchingService.updateCampaignEmbedding(job.data.campaignId);
-        console.log(`[Worker] Updated embedding for campaign: ${job.data.campaignId}`);
+        logger.info('Worker: updated campaign embedding', { campaignId: job.data.campaignId });
       }
     } catch (error) {
-      console.error(`[Worker Error - embedding] Job ${job.id}:`, error);
+      logger.error('Worker error: embedding', { jobId: job.id, error });
       throw error; // Let BullMQ retry
     }
   },
@@ -39,10 +40,10 @@ export const matchRefreshWorker = new Worker(
       if (job.name === 'refresh_influencer_matches') {
         // Compute for all active campaigns (force bypass cache)
         await matchingService.rankCampaignsForInfluencer(job.data.influencerId, 50, true);
-        console.log(`[Worker] Refreshed matches for influencer: ${job.data.influencerId}`);
+        logger.info('Worker: refreshed matches for influencer', { influencerId: job.data.influencerId });
       }
     } catch (error) {
-      console.error(`[Worker Error - match refresh] Job ${job.id}:`, error);
+      logger.error('Worker error: match refresh', { jobId: job.id, error });
       throw error;
     }
   },
@@ -97,9 +98,14 @@ export const statsUpdateWorker = new Worker(
         })
         .eq('id', influencerId);
 
-      console.log(`[Worker] Stats updated for influencer ${influencerId}: campaigns=${completedCampaigns}, earnings=₹${totalEarnings}, rating=${avgRating.toFixed(1)}`);
+      logger.info('Worker: stats updated for influencer', {
+        influencerId,
+        campaigns: completedCampaigns,
+        earnings: totalEarnings,
+        rating: Number(avgRating.toFixed(1)),
+      });
     } catch (error) {
-      console.error(`[Worker Error - stats update] Job ${job.id}:`, error);
+      logger.error('Worker error: stats update', { jobId: job.id, error });
       throw error;
     }
   },
@@ -109,8 +115,8 @@ export const statsUpdateWorker = new Worker(
 // Worker events for logging
 [embeddingWorker, matchRefreshWorker, statsUpdateWorker].forEach(worker => {
   worker.on('failed', (job, err) => {
-    console.error(`[BullMQ failed] ${job?.name} failed with:`, err.message);
+    logger.error('BullMQ job failed', { jobName: job?.name, error: err.message });
   });
 });
 
-console.log('✅ BullMQ Workers initialized');
+logger.info('BullMQ workers initialized');

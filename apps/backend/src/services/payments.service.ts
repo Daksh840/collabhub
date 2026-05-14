@@ -7,6 +7,7 @@ import { stripe } from '../config/stripe';
 import { supabaseAdmin } from '../config/supabase';
 import { PaymentStatus, PaymentType, CampaignStatus } from '@collab-hub/shared-types';
 import { createAppError } from '../middleware/errorHandler';
+import { logger } from '../utils/logger';
 
 export const paymentsService = {
   /**
@@ -155,7 +156,7 @@ export const paymentsService = {
 
       if (error) {
         // We log this critical error, but the transfer succeeded. Needs manual intervention.
-        console.error(`CRITICAL: Stripe transfer ${transfer.id} succeeded but DB insert failed!`, error);
+        logger.error('CRITICAL: Stripe transfer succeeded but DB insert failed', { transferId: transfer.id, error });
         throw createAppError('Transfer succeeded but DB tracking failed', 500);
       }
 
@@ -287,13 +288,13 @@ export const paymentsService = {
         // If an influencer finished onboarding
         if (account.details_submitted) {
           // This could trigger a notification back to the user
-          console.log(`Stripe Account ${account.id} finished onboarding`);
+          logger.info('Stripe Connect account finished onboarding', { accountId: account.id });
         }
         break;
       }
 
       default:
-        console.log(`Unhandled event type ${event.type}`);
+        logger.info('Unhandled Stripe event type', { eventType: event.type });
     }
   }
 };
