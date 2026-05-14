@@ -1,30 +1,14 @@
-/**
- * Sentry initialization for backend error tracking.
- * Import this at the very top of index.ts to instrument all routes.
- */
-
 import * as Sentry from '@sentry/node';
-import { env } from './env';
+import { nodeProfilingIntegration } from '@sentry/profiling-node';
 
-const SENTRY_DSN = process.env.SENTRY_DSN || '';
-
-export function initSentry() {
-  if (!SENTRY_DSN) {
-    console.warn('[Sentry] No DSN configured — error tracking disabled.');
-    return;
-  }
-
+export const initSentry = () => {
+  if (!process.env.SENTRY_DSN) return;
   Sentry.init({
-    dsn: SENTRY_DSN,
-    environment: env.NODE_ENV,
-    tracesSampleRate: env.NODE_ENV === 'production' ? 0.2 : 1.0,
+    dsn: process.env.SENTRY_DSN,
     integrations: [
-      Sentry.httpIntegration(),
-      Sentry.expressIntegration(),
+      nodeProfilingIntegration(),
     ],
+    tracesSampleRate: 1.0,
+    profilesSampleRate: 1.0,
   });
-
-  console.log(`[Sentry] Initialized for ${env.NODE_ENV}`);
-}
-
-export { Sentry };
+};

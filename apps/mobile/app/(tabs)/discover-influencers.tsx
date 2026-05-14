@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, TextInput, Modal, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Card, Button, Badge } from '@collab-hub/ui-components';
+import { Card, Button } from '@collab-hub/ui-components';
 import { useDiscoverInfluencers } from '../../src/hooks/useInfluencers';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  INDIA_CREATOR_PLATFORMS,
+  INDIA_NICHES,
+} from '../../src/config/market';
 
 export default function DiscoverInfluencersScreen() {
   const router = useRouter();
@@ -63,7 +67,13 @@ export default function DiscoverInfluencersScreen() {
         <View className="flex-1">
           <Text className="text-white font-bold text-lg">{item.first_name} {item.last_name}</Text>
           <Text className="text-gray-400 text-sm">
-            {item.instagram_handle ? `@${item.instagram_handle}` : item.tiktok_handle ? `@${item.tiktok_handle}` : ''}
+            {item.instagram_handle
+              ? `@${item.instagram_handle}`
+              : item.youtube_handle
+                ? item.youtube_handle
+                : item.tiktok_handle
+                  ? `@${item.tiktok_handle}`
+                  : ''}
           </Text>
         </View>
         <TouchableOpacity className="bg-primary-500/20 px-3 py-2 rounded-lg">
@@ -177,22 +187,24 @@ export default function DiscoverInfluencersScreen() {
 
               <Text className="text-gray-400 font-semibold mb-3">Platform</Text>
               <View className="flex-row flex-wrap mb-6">
-                {['Instagram', 'TikTok', 'YouTube', 'Twitter'].map(plat => (
+                {INDIA_CREATOR_PLATFORMS.map((platform) => (
                   <TouchableOpacity
-                    key={plat}
-                    onPress={() => setActivePlatform(p => p === plat ? '' : plat)}
+                    key={platform.value}
+                    onPress={() => setActivePlatform((value) => value === platform.value ? '' : platform.value)}
                     className={`px-4 py-2 rounded-full mr-3 mb-3 border ${
-                      activePlatform === plat ? 'bg-primary-500/20 border-primary-500' : 'bg-transparent border-gray-700'
+                      activePlatform === platform.value ? 'bg-primary-500/20 border-primary-500' : 'bg-transparent border-gray-700'
                     }`}
                   >
-                    <Text className={activePlatform === plat ? 'text-primary-300' : 'text-gray-400'}>{plat}</Text>
+                    <Text className={activePlatform === platform.value ? 'text-primary-300' : 'text-gray-400'}>
+                      {platform.label}
+                    </Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
               <Text className="text-gray-400 font-semibold mb-3">Niche</Text>
               <View className="flex-row flex-wrap mb-6">
-                {['Beauty', 'Tech', 'Fitness', 'Gaming', 'Fashion', 'Food', 'Travel'].map(n => (
+                {INDIA_NICHES.map(n => (
                   <TouchableOpacity
                     key={n}
                     onPress={() => setActiveNiche(prev => prev === n ? '' : n)}
@@ -226,7 +238,7 @@ export default function DiscoverInfluencersScreen() {
                 />
               </View>
 
-              <Text className="text-gray-400 font-semibold mb-3">Price Range ($)</Text>
+              <Text className="text-gray-400 font-semibold mb-3">Price Range (₹)</Text>
               <View className="flex-row items-center space-x-4 mb-6">
                 <TextInput
                   placeholder="Min"

@@ -47,7 +47,7 @@ export const mediakitService = {
       response_format: { type: "json_object" },
     });
 
-    const aiCopy = JSON.parse(response.choices[0].message.content || '{}');
+    const aiCopy = JSON.parse(response.choices?.[0]?.message?.content || '{}');
 
     // 2. Build PDF in memory
     const pdfBuffer = await new Promise<Buffer>((resolve, reject) => {

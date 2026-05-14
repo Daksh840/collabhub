@@ -1,0 +1,63 @@
+name: Deploy Backend to Render
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/backend/**'
+      - 'packages/**'
+      - 'render.yaml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck Backend
+        run: pnpm --filter @collab-hub/backend typecheck
+
+      - name: Run Backend Tests
+        run: pnpm --filter @collab-hub/backend test
+        env:
+          NODE_ENV: test
+          SUPABASE_URL: https://test.supabase.co
+          SUPABASE_ANON_KEY: test-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: test-service-key
+          OPENAI_API_KEY: sk-test-fake
+          RESEND_API_KEY: re_test_fake
+
+      - name: Trigger Render Deploy Hook
+        # Render provides a deploy hook URL in: Dashboard → Service → Settings → Deploy Hook
+        # Save that URL as the RENDER_DEPLOY_HOOK_URL GitHub secret.
+        run: |
+          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+
+      - name: Discord Notification (Success)
+        if: success()
+        run: |
+          curl -H "Content-Type: application/json" \
+            -d '{"content": "🟢 Backend deployed successfully to Render (Singapore)! 🚀 api.collabhub.in"}' \
+            ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+      - name: Discord Notification (Failure)
+        if: failure()
+        run: |
+          curl -H "Content-Type: application/json" \
+            -d '{"content": "🔴 Backend deployment to Render failed! Check GitHub Actions logs."}' \
+            ${{ secrets.DISCORD_WEBHOOK_URL }}

@@ -10,7 +10,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useAuthStore } from '../src/stores/authStore';
 import { usePushNotifications } from '../src/hooks/usePushNotifications';
-import { StripeProvider } from '@stripe/stripe-react-native';
 import ErrorBoundary from '../src/components/ErrorBoundary';
 import OfflineBanner from '../src/components/OfflineBanner';
 
@@ -81,16 +80,12 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StripeProvider
-        publishableKey={process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY || ''}
-      >
-        <ErrorBoundary>
-          <OfflineBanner>
-            <StatusBar style="light" />
-            <Slot />
-          </OfflineBanner>
-        </ErrorBoundary>
-      </StripeProvider>
+      <ErrorBoundary>
+        <OfflineBanner>
+          <StatusBar style="light" />
+          <Slot />
+        </OfflineBanner>
+      </ErrorBoundary>
     </QueryClientProvider>
   );
 }

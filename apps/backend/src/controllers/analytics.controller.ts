@@ -19,7 +19,7 @@ export async function getBrandOverview(req: AuthenticatedRequest, res: Response,
 /** GET /api/v1/analytics/brand/campaign/:id */
 export async function getBrandCampaignReport(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
-    const data = await brandAnalytics.getCampaignReport(req.userId!, req.params.id);
+    const data = await brandAnalytics.getCampaignReport(req.userId!, req.params.id as string);
     res.json(data);
   } catch (err) { next(err); }
 }

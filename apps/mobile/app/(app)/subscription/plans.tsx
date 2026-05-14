@@ -2,21 +2,21 @@
  * Subscription Plans Screen
  * Brand: 3 plan cards (Starter/Growth/Agency) with monthly/annual toggle
  * Influencer: Single Pro card
- * Payment via Stripe Payment Sheet
+ * Payment via Razorpay
  */
 
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Dimensions, ActivityIndicator, Alert, Switch,
+  Alert, Switch,
 } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../../src/stores/authStore';
-import { useStripe } from '@stripe/stripe-react-native';
+import RazorpayCheckout from 'react-native-razorpay';
+import { env } from '../../../src/config/env';
 
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
-const { width: SW } = Dimensions.get('window');
+const API_BASE = env.API_URL;
 
 // ─── Plan Data ──────────────────────────────────────────────────────────────
 const BRAND_PLANS = [
@@ -58,9 +58,8 @@ const BRAND_COMPARISON = [
 ];
 
 export default function SubscriptionPlansScreen() {
-  const { session } = useAuthStore();
+  const { session, userProfile } = useAuthStore();
   const router = useRouter();
-  const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [isAnnual, setIsAnnual] = useState(false);
   const [loading, setLoading] = useState(false);
   const [currentPlan, setCurrentPlan] = useState<string>('free');
@@ -72,13 +71,19 @@ export default function SubscriptionPlansScreen() {
 
   const fetchCurrentPlan = async () => {
     try {
-      const res = await fetch(`${API_BASE}/users/me`, {
+      const res = await fetch(`${API_BASE}/auth/me`, {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       });
       if (res.ok) {
         const data = await res.json();
-        setUserRole(data.role || 'brand');
-        setCurrentPlan(data.subscription?.plan_id || 'free');
+        const profile = data.data;
+        const role = profile?.role || userProfile?.role || 'brand';
+        setUserRole(role);
+        if (role === 'brand') {
+          setCurrentPlan(profile?.roleProfile?.subscription_tier || 'free');
+        } else {
+          setCurrentPlan(profile?.roleProfile?.is_pro ? 'pro' : 'free');
+        }
       }
     } catch {}
   };
@@ -86,8 +91,8 @@ export default function SubscriptionPlansScreen() {
   const handleSubscribe = async (planId: string) => {
     setLoading(true);
     try {
-      // 1. Create Stripe checkout session on backend
-      const res = await fetch(`${API_BASE}/payments/create-subscription`, {
+      // 1. Create Razorpay subscription on backend
+      const res = await fetch(`${API_BASE}/payments/subscriptions/create`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${session?.access_token}`,
@@ -104,23 +109,40 @@ export default function SubscriptionPlansScreen() {
         throw new Error(err.message || 'Failed to create subscription');
       }
 
-      const { clientSecret, subscriptionId } = await res.json();
+      const response = await res.json();
+      const subscriptionId = response?.data?.id;
 
-      // 2. Present Stripe Payment Sheet
-      const { error: initError } = await initPaymentSheet({
-        merchantDisplayName: 'CollabHub',
-        paymentIntentClientSecret: clientSecret,
-      });
-
-      if (initError) {
-        throw new Error(initError.message);
+      if (!subscriptionId) {
+        throw new Error('Subscription session could not be created');
       }
 
-      const { error: presentError } = await presentPaymentSheet();
-      
-      if (presentError) {
-        throw new Error(presentError.message);
-      }
+      const selectedPlan =
+        planId === 'pro'
+          ? INFLUENCER_PLAN
+          : BRAND_PLANS.find((plan) => plan.id === planId);
+      const selectedAmount = selectedPlan
+        ? (isAnnual ? selectedPlan.annual : selectedPlan.monthly)
+        : 999;
+
+      // 2. Open Razorpay Checkout
+      const options = {
+        description: `Subscription: ${planId}`,
+        image: 'https://collabhub.in/logo.png',
+        currency: 'INR',
+        key: env.RAZORPAY_KEY_ID,
+        amount: selectedAmount * 100,
+        name: 'CollabHub',
+        order_id: '', // Empty for subscriptions or ignored
+        subscription_id: subscriptionId,
+        prefill: {
+          email: '',
+          contact: '',
+          name: ''
+        },
+        theme: { color: '#6C5CE7' }
+      };
+
+      await RazorpayCheckout.open(options);
 
       Alert.alert(
         '🎉 Payment Successful!',
@@ -291,7 +313,7 @@ export default function SubscriptionPlansScreen() {
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text style={styles.footerText}>🔒 Secure payment powered by Stripe</Text>
+        <Text style={styles.footerText}>🔒 Secure payment powered by Razorpay</Text>
         <Text style={styles.footerText}>Questions? Email support@collabhub.in</Text>
       </View>
 

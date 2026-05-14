@@ -45,17 +45,20 @@ export const influencerService = {
        console.error('Error fetching applications:', appError);
     }
 
-    // 3. Get recommended "Campaigns for you" (basic match for now, AI match later)
-    // For now, let's just get the newest active campaigns
-    const { data: recommended, error: recError } = await supabaseAdmin
-      .from('campaigns')
-      .select('id, title, brand_id, platform, content_type, budget_min, budget_max, currency, application_deadline, brand_profiles(company_name, logo_url)')
-      .eq('status', 'active')
-      .order('created_at', { ascending: false })
-      .limit(5);
-      
-    if (recError) {
-      console.error('Error fetching recommended campaigns:', recError);
+    // 3. Get recommended "Campaigns for you" using AI matching
+    let recommended: any[] = [];
+    try {
+      const { matchingService } = await import('./ai/matching.service');
+      recommended = await matchingService.rankCampaignsForInfluencer(profile.id, 5);
+    } catch (recError) {
+      console.error('Failed to get AI recommendations, falling back to newest campaigns:', recError);
+      const { data } = await supabaseAdmin
+        .from('campaigns')
+        .select('id, title, brand_id, platform, content_type, budget_min, budget_max, currency, application_deadline, brand_profiles(company_name, logo_url)')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(5);
+      if (data) recommended = data;
     }
 
     return {

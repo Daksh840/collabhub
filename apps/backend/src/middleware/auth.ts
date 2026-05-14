@@ -52,7 +52,7 @@ export async function authenticate(
     let role = user.user_metadata?.role as string | undefined;
     if (!role) {
       const { data: dbUser } = await supabaseAdmin
-        .from('users')
+        .from('profiles')
         .select('role')
         .eq('id', user.id)
         .single();

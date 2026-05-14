@@ -106,7 +106,7 @@ export default function PaymentHistoryScreen() {
         </View>
       ) : (
         filtered.map((payment) => {
-          const cfg = STATUS_CONFIG[payment.status] || STATUS_CONFIG.pending;
+          const cfg = (STATUS_CONFIG[payment.status] || STATUS_CONFIG.pending)!;
           const Icon = cfg.icon;
           const netAmount = isBrand ? payment.amount : (payment.amount - payment.platform_fee);
 

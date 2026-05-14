@@ -56,27 +56,11 @@ jobs:
           SUPABASE_URL: https://test.supabase.co
           SUPABASE_ANON_KEY: test-anon-key
           SUPABASE_SERVICE_ROLE_KEY: test-service-key
-          STRIPE_SECRET_KEY: sk_test_fake
-          STRIPE_WEBHOOK_SECRET: whsec_test_fake
           OPENAI_API_KEY: sk-test-fake
+          OPENAI_MODEL: gpt-3.5-turbo
           RESEND_API_KEY: re_test_fake
+          RAZORPAY_KEY_ID: rzp_test_fake
+          RAZORPAY_KEY_SECRET: fake_secret
 
       - name: Build TypeScript
         run: pnpm --filter @collab-hub/backend build
-
-  deploy:
-    needs: build-and-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Railway CLI
-        run: npm i -g @railway/cli
-
-      - name: Deploy to Railway
-        run: railway up --service backend
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}

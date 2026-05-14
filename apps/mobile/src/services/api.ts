@@ -7,7 +7,7 @@ import { supabase } from '../config/supabase';
  * Automatically attaches JWT and handles 401 token refresh.
  */
 export const api = axios.create({
-  baseURL: env.API_BASE_URL,
+  baseURL: env.API_URL,
   headers: {
     'Content-Type': 'application/json',
   },

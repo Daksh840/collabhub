@@ -289,10 +289,10 @@ export const brandAnalytics = {
     const followerBuckets: Record<string, number> = { 'Nano (1-10K)': 0, 'Micro (10-50K)': 0, 'Mid (50-500K)': 0, 'Macro (500K+)': 0 };
     for (const app of (apps || [])) {
       const fc = (app.influencer_profiles as any)?.follower_count || 0;
-      if (fc < 10000) followerBuckets['Nano (1-10K)']++;
-      else if (fc < 50000) followerBuckets['Micro (10-50K)']++;
-      else if (fc < 500000) followerBuckets['Mid (50-500K)']++;
-      else followerBuckets['Macro (500K+)']++;
+      if (fc < 10000) followerBuckets['Nano (1-10K)']!++;
+      else if (fc < 50000) followerBuckets['Micro (10-50K)']!++;
+      else if (fc < 500000) followerBuckets['Mid (50-500K)']!++;
+      else followerBuckets['Macro (500K+)']!++;
     }
     const recommendedSize = Object.entries(followerBuckets).sort((a, b) => b[1] - a[1])[0]?.[0] || 'N/A';
 
@@ -646,11 +646,11 @@ export const adminAnalytics = {
     const histogram: Record<string, number> = { '0-20': 0, '21-40': 0, '41-60': 0, '61-80': 0, '81-100': 0 };
     for (const app of (matchData || [])) {
       const score = app.match_score || 0;
-      if (score <= 20) histogram['0-20']++;
-      else if (score <= 40) histogram['21-40']++;
-      else if (score <= 60) histogram['41-60']++;
-      else if (score <= 80) histogram['61-80']++;
-      else histogram['81-100']++;
+      if (score <= 20) histogram['0-20']!++;
+      else if (score <= 40) histogram['21-40']!++;
+      else if (score <= 60) histogram['41-60']!++;
+      else if (score <= 80) histogram['61-80']!++;
+      else histogram['81-100']!++;
     }
 
     // Signups by week (last 8 weeks)

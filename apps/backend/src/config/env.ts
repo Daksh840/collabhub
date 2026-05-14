@@ -1,6 +1,9 @@
 /**
  * Environment variable validation and typed access.
  * Fails fast on startup if required variables are missing.
+ *
+ * Hosting: Render.com free web service (backend)
+ * Model:   gpt-3.5-turbo (cost-optimised free-tier usage)
  */
 
 import dotenv from 'dotenv';
@@ -23,30 +26,32 @@ export const env = {
   // Server
   PORT: parseInt(optionalEnv('PORT', '3001'), 10),
   NODE_ENV: optionalEnv('NODE_ENV', 'development') as 'development' | 'production' | 'test',
+  FRONTEND_URL: optionalEnv('FRONTEND_URL', 'https://collabhub.in'),
   REDIS_URL: optionalEnv('REDIS_URL', 'redis://localhost:6379'),
 
-  // Supabase
+  // Supabase (free tier)
   SUPABASE_URL: requireEnv('SUPABASE_URL'),
   SUPABASE_ANON_KEY: requireEnv('SUPABASE_ANON_KEY'),
   SUPABASE_SERVICE_ROLE_KEY: requireEnv('SUPABASE_SERVICE_ROLE_KEY'),
+  SUPABASE_JWT_SECRET: optionalEnv('SUPABASE_JWT_SECRET', ''),
 
-  // Stripe
-  STRIPE_SECRET_KEY: requireEnv('STRIPE_SECRET_KEY'),
-  STRIPE_WEBHOOK_SECRET: requireEnv('STRIPE_WEBHOOK_SECRET'),
-  STRIPE_CONNECT_CLIENT_ID: optionalEnv('STRIPE_CONNECT_CLIENT_ID', ''),
+  // Razorpay (payments — India)
+  RAZORPAY_KEY_ID: optionalEnv('RAZORPAY_KEY_ID', ''),
+  RAZORPAY_KEY_SECRET: optionalEnv('RAZORPAY_KEY_SECRET', ''),
+  RAZORPAY_WEBHOOK_SECRET: optionalEnv('RAZORPAY_WEBHOOK_SECRET', ''),
+  RAZORPAY_PLAN_STARTER: optionalEnv('RAZORPAY_PLAN_STARTER', ''),
+  RAZORPAY_PLAN_GROWTH: optionalEnv('RAZORPAY_PLAN_GROWTH', ''),
+  RAZORPAY_PLAN_AGENCY: optionalEnv('RAZORPAY_PLAN_AGENCY', ''),
+  RAZORPAY_PLAN_INFLUENCER_PRO: optionalEnv('RAZORPAY_PLAN_INFLUENCER_PRO', ''),
 
-  // OpenAI
+  // OpenAI — using gpt-3.5-turbo to minimise API costs on free tier
   OPENAI_API_KEY: requireEnv('OPENAI_API_KEY'),
-  OPENAI_MODEL: optionalEnv('OPENAI_MODEL', 'gpt-4o'),
+  OPENAI_MODEL: optionalEnv('OPENAI_MODEL', 'gpt-3.5-turbo'),
 
-  // OneSignal
-  ONESIGNAL_APP_ID: optionalEnv('ONESIGNAL_APP_ID', ''),
-  ONESIGNAL_API_KEY: optionalEnv('ONESIGNAL_API_KEY', ''),
-
-  // Mixpanel
-  MIXPANEL_TOKEN: optionalEnv('MIXPANEL_TOKEN', ''),
+  // Resend (transactional email — free tier)
+  RESEND_API_KEY: optionalEnv('RESEND_API_KEY', ''),
 
   // App
-  API_BASE_URL: optionalEnv('API_BASE_URL', 'http://localhost:3001'),
-  CORS_ORIGIN: optionalEnv('CORS_ORIGIN', 'http://localhost:8081'),
+  API_BASE_URL: optionalEnv('API_BASE_URL', 'https://api.collabhub.in'),
+  CORS_ORIGIN: optionalEnv('CORS_ORIGIN', 'https://collabhub.in'),
 } as const;

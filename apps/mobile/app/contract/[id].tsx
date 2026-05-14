@@ -53,10 +53,10 @@ export default function ContractDetailScreen() {
     try {
       setDownloading(true);
       const uri = `${process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1'}/contracts/${contract.id}/pdf`;
-      const fileUri = `${FileSystem.documentDirectory}contract-${contract.contract_number}.pdf`;
+      const fileUri = `${(FileSystem as any).documentDirectory || ''}contract-${contract.contract_number}.pdf`;
       
       const { uri: localUri } = await FileSystem.downloadAsync(uri, fileUri, {
-        headers: { Authorization: `Bearer ${useAuthStore.getState().token}` }
+        headers: { Authorization: `Bearer ${useAuthStore.getState().session?.access_token || ''}` }
       });
 
       if (await Sharing.isAvailableAsync()) {

@@ -6,6 +6,7 @@
 export enum SocialPlatform {
   INSTAGRAM = 'instagram',
   TIKTOK = 'tiktok',
+  YOUTUBE = 'youtube',
 }
 
 export enum InfluencerTier {

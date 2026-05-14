@@ -6,6 +6,7 @@ import { useCampaigns, useUpdateCampaignStatus, useDeleteCampaign } from '../../
 import { Card, Button, Badge } from '@collab-hub/ui-components';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
+import { formatInrRange } from '../../src/config/market';
 
 const STATUSES = ['all', 'draft', 'active', 'in_progress', 'completed'];
 
@@ -116,7 +117,7 @@ export default function BrandCampaignsScreen() {
                   <View className="flex-row items-center space-x-4">
                     <View>
                       <Text className="text-gray-500 text-xs font-bold tracking-wider">Budget</Text>
-                      <Text className="text-white font-bold">${camp.budget_min}-${camp.budget_max}</Text>
+                      <Text className="text-white font-bold">{formatInrRange(camp.budget_min, camp.budget_max)}</Text>
                     </View>
                     <View>
                       <Text className="text-gray-500 text-xs font-bold tracking-wider">Apps</Text>

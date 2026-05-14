@@ -1,5 +1,5 @@
 /**
- * Influencer Onboarding Step 2 — Social accounts (Instagram + TikTok).
+ * Influencer Onboarding Step 2 — Social accounts (Instagram + YouTube).
  */
 
 import React, { useState } from 'react';
@@ -11,12 +11,12 @@ import * as Haptics from 'expo-haptics';
 export default function InfluencerStep2() {
   const router = useRouter();
   const [instagram, setInstagram] = useState('');
-  const [tiktok, setTiktok] = useState('');
+  const [youtube, setYoutube] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleNext = () => {
     const newErrors: Record<string, string> = {};
-    if (!instagram.trim() && !tiktok.trim()) {
+    if (!instagram.trim() && !youtube.trim()) {
       newErrors.general = 'Please add at least one social account';
     }
     setErrors(newErrors);
@@ -50,16 +50,16 @@ export default function InfluencerStep2() {
           />
         </View>
 
-        {/* TikTok */}
+        {/* YouTube */}
         <View className="bg-surface-light rounded-2xl p-4 mb-6">
           <View className="flex-row items-center mb-3">
-            <Text className="text-2xl mr-3">🎵</Text>
-            <Text className="text-white font-bold text-base">TikTok</Text>
+            <Text className="text-2xl mr-3">▶️</Text>
+            <Text className="text-white font-bold text-base">YouTube</Text>
           </View>
           <Input
-            placeholder="@yourusername"
-            value={tiktok}
-            onChangeText={(t: string) => { setTiktok(t); setErrors({}); }}
+            placeholder="@yourchannel"
+            value={youtube}
+            onChangeText={(t: string) => { setYoutube(t); setErrors({}); }}
             autoCapitalize="none"
             autoCorrect={false}
           />

@@ -7,6 +7,7 @@ import { useApplyToCampaign } from '../../src/hooks/useApplications';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Modal from 'react-native-modal';
+import { formatInrRange } from '../../src/config/market';
 
 export default function CampaignDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -75,10 +76,10 @@ export default function CampaignDetailScreen() {
           
           <View className="flex-row items-center mb-6 flex-wrap">
             {campaign.platforms?.map((p: string) => (
-              <Badge key={p} label={p} variant="secondary" className="mr-2 mb-2" />
+              <Badge key={p} label={p} variant="neutral" className="mr-2 mb-2" />
             ))}
             {campaign.requirements?.map((r: string) => (
-              <Badge key={r} label={r} variant="outline" className="mr-2 mb-2" />
+              <Badge key={r} label={r} variant="primary" className="mr-2 mb-2" />
             ))}
           </View>
         </View>
@@ -87,7 +88,7 @@ export default function CampaignDetailScreen() {
         <View className="flex-row px-6 mb-8 mt-2 space-x-4">
           <Card className="flex-1" variant="outline" padding="sm">
             <Text className="text-gray-400 text-xs text-center mb-1 text-uppercase tracking-wider font-bold">Budget</Text>
-            <Text className="text-white font-bold text-center">${campaign.budget_min} - ${campaign.budget_max}</Text>
+            <Text className="text-white font-bold text-center">{formatInrRange(campaign.budget_min, campaign.budget_max)}</Text>
           </Card>
           <Card className="flex-1" variant="outline" padding="sm">
             <Text className="text-gray-400 text-xs text-center mb-1 text-uppercase tracking-wider font-bold">Deadline</Text>
@@ -150,11 +151,11 @@ export default function CampaignDetailScreen() {
             <Text className="text-gray-400 mb-6 font-medium">Pitch why you're a great fit for {campaign.brand_profiles?.company_name}.</Text>
 
             <View className="mb-4">
-              <Text className="text-gray-300 font-bold mb-2">Proposed Rate ($)</Text>
+              <Text className="text-gray-300 font-bold mb-2">Proposed Rate (INR)</Text>
               <TextInput
                 value={rate}
                 onChangeText={setRate}
-                placeholder="e.g. 500"
+                placeholder="e.g. 25000"
                 placeholderTextColor="#6b7280"
                 keyboardType="numeric"
                 className="bg-gray-900 text-white px-4 py-3 rounded-xl border border-white/10 text-lg font-bold"
@@ -166,7 +167,7 @@ export default function CampaignDetailScreen() {
               <TextInput
                 value={pitch}
                 onChangeText={setPitch}
-                placeholder="Introduce yourself and share why your audience would love this product..."
+                placeholder="Introduce yourself and share why your audience is a strong fit for this Indian campaign..."
                 placeholderTextColor="#6b7280"
                 multiline
                 numberOfLines={4}
@@ -175,6 +176,10 @@ export default function CampaignDetailScreen() {
                 style={{ height: 120 }}
               />
             </View>
+
+            <Text className="text-gray-500 text-xs mb-6">
+              Suggested range: {formatInrRange(campaign.budget_min, campaign.budget_max)}
+            </Text>
 
             <Button 
               label={isApplying ? "Submitting..." : "Send Pitch"} 

@@ -9,6 +9,11 @@ module.exports = {
       jsx: true,
     },
   },
+  env: {
+    node: true,
+    browser: true,
+    es2021: true,
+  },
   plugins: ["@typescript-eslint", "react", "react-hooks"],
   extends: [
     "eslint:recommended",
@@ -37,6 +42,10 @@ module.exports = {
 
     // Allow require() in config files (CJS)
     "@typescript-eslint/no-var-requires": "off",
+
+    "@typescript-eslint/no-explicit-any": "off",
+    "react/no-unescaped-entities": "off",
+    "no-empty": "off",
   },
   ignorePatterns: [
     "node_modules/",

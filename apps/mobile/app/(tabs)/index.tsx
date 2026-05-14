@@ -6,15 +6,11 @@ import { useAuthStore } from '../../src/stores/authStore';
 import { useInfluencerDashboard } from '../../src/hooks/useInfluencer';
 import { LinearGradient } from 'expo-linear-gradient';
 import BrandHomeScreen from './brand-home';
+import { formatInr, formatInrRange } from '../../src/config/market';
 
-export default function HomeScreen() {
+function InfluencerHomeScreen() {
   const router = useRouter();
-  const { userProfile, role } = useAuthStore();
-
-  // Brand users get their own home screen
-  if (role === 'brand') {
-    return <BrandHomeScreen />;
-  }
+  const { userProfile } = useAuthStore();
 
   const { data: dashboard, isLoading } = useInfluencerDashboard();
   
@@ -48,7 +44,7 @@ export default function HomeScreen() {
           <View className="flex-row space-x-3">
             <Card className="flex-1" variant="outline">
               <Text className="text-gray-400 text-xs mb-1">Earnings</Text>
-              <Text className="text-xl font-bold text-white">${stats?.totalEarnings || 0}</Text>
+              <Text className="text-xl font-bold text-white">{formatInr(stats?.totalEarnings)}</Text>
             </Card>
             <Card className="flex-1" variant="outline">
               <Text className="text-gray-400 text-xs mb-1">Completed</Text>
@@ -98,7 +94,9 @@ export default function HomeScreen() {
                     <View className="flex-row items-center justify-between mt-auto">
                       <View>
                         <Text className="text-xs text-gray-500">Budget</Text>
-                        <Text className="text-sm font-semibold text-white">${camp.budget_min}-${camp.budget_max}</Text>
+                        <Text className="text-sm font-semibold text-white">
+                          {formatInrRange(camp.budget_min, camp.budget_max)}
+                        </Text>
                       </View>
                       <Button 
                         label="Apply" 
@@ -171,7 +169,7 @@ export default function HomeScreen() {
                       {app.campaigns?.title || 'Untitled Campaign'}
                     </Text>
                     <Text className="text-gray-400 text-xs mt-1">
-                      Proposed: ${app.proposed_rate}
+                      Proposed: {formatInr(app.proposed_rate)}
                     </Text>
                   </View>
                   <Badge 
@@ -187,4 +185,12 @@ export default function HomeScreen() {
       </ScrollView>
     </View>
   );
+}
+
+export default function HomeScreen() {
+  const { role } = useAuthStore();
+  if (role === 'brand') {
+    return <BrandHomeScreen />;
+  }
+  return <InfluencerHomeScreen />;
 }

@@ -85,3 +85,17 @@ export async function markAsRead(req: AuthenticatedRequest, res: Response, next:
     next(err); 
   }
 }
+
+/** POST /api/v1/messages/attachments */
+export async function uploadAttachment(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: 'No file uploaded' });
+      return;
+    }
+    const result = await messagesService.uploadAttachment(req.file);
+    res.json({ success: true, ...result });
+  } catch (err) {
+    next(err);
+  }
+}

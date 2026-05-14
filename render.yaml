@@ -1,0 +1,85 @@
+# render.yaml — Render Infrastructure-as-Code for CollabHub
+# Docs: https://render.com/docs/blueprint-spec
+#
+# This file is read automatically by Render when you connect the
+# Daksh840/collabhub GitHub repository.
+# Free-tier web service: 512 MB RAM, shared CPU, spins down after 15 min inactivity.
+# Auto-redeploy is triggered on every push to `main` that touches apps/backend/** or packages/**.
+
+services:
+  - type: web
+    name: collabhub-backend
+    runtime: node
+    region: singapore          # closest free-tier region to India
+    plan: free
+
+    # Render runs commands from the repo root, so we must tell it
+    # where to find the backend package inside the monorepo.
+    rootDir: apps/backend
+
+    buildCommand: |
+      cd ../..
+      npm install -g pnpm@9
+      pnpm install --frozen-lockfile
+      pnpm --filter @collab-hub/shared-types build
+      pnpm --filter @collab-hub/backend build
+
+    startCommand: node dist/index.js
+
+    healthCheckPath: /health
+
+    # Render injects PORT automatically — do not hard-code 3001 here.
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        value: https://collabhub.in
+      - key: API_BASE_URL
+        value: https://api.collabhub.in
+      - key: CORS_ORIGIN
+        value: https://collabhub.in
+
+      # OpenAI — cost-optimised model
+      - key: OPENAI_MODEL
+        value: gpt-3.5-turbo
+
+      # === FILL THESE IN THE RENDER DASHBOARD (Environment tab) ===
+      # Do NOT put real secrets in this file — it is committed to Git.
+
+      # Supabase (free tier — supabase.com)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+
+      # OpenAI
+      - key: OPENAI_API_KEY
+        sync: false
+
+      # Razorpay (TEST keys initially — swap to live after store approval)
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: RAZORPAY_PLAN_STARTER
+        sync: false
+      - key: RAZORPAY_PLAN_GROWTH
+        sync: false
+      - key: RAZORPAY_PLAN_AGENCY
+        sync: false
+      - key: RAZORPAY_PLAN_INFLUENCER_PRO
+        sync: false
+
+      # Upstash Redis (free tier — console.upstash.com)
+      - key: REDIS_URL
+        sync: false
+
+      # Resend (free tier — resend.com)
+      - key: RESEND_API_KEY
+        sync: false

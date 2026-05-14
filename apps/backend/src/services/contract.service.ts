@@ -228,9 +228,9 @@ export const contractService = {
 
     // EVENT Trigger
     if (updatedContract.status === 'active') {
-      // Inline trigger for Stripe Escrow 
+      // Trigger Razorpay escrow: create order for the agreed_rate amount
       // await paymentService.createEscrowPayment(updatedContract.id);
-      console.log(`[Contract] Contract ${contractId} fully signed! Triggering Escrow workflow.`);
+      console.log(`[Contract] Contract ${contractId} fully signed! Triggering Razorpay escrow workflow.`);
       
       // Notify BOTH parties
       await notificationsService.notify(contract.campaigns.brand_id, NotificationType.CONTRACT_FULLY_SIGNED, {

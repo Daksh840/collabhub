@@ -22,7 +22,7 @@ export async function markAsRead(req: AuthenticatedRequest, res: Response, next:
     const { id } = req.params;
     const userId = req.userId!;
 
-    await notificationsService.markAsRead(id, userId);
+    await notificationsService.markAsRead(id as string, userId);
     res.json({ message: 'Notification marked as read' });
   } catch (err) { 
     next(err); 

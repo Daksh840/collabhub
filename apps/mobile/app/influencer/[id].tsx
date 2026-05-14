@@ -7,6 +7,7 @@ import { useCampaigns } from '../../src/hooks/useCampaigns';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Linking from 'expo-linking';
+import { formatInrRange } from '../../src/config/market';
 
 export default function InfluencerProfileScreen() {
   const router = useRouter();
@@ -287,7 +288,7 @@ export default function InfluencerProfileScreen() {
               <View>
                 <Text className="text-gray-400 text-xs font-bold">Price Range</Text>
                 <Text className="text-white font-bold text-lg">
-                  ${profile.price_range_min || 0} - ${profile.price_range_max || 0}
+                  {formatInrRange(profile.price_range_min, profile.price_range_max)}
                 </Text>
               </View>
               {profile.media_kit_url && (
@@ -333,7 +334,7 @@ export default function InfluencerProfileScreen() {
                   </View>
                   <View className="flex-1">
                     <Text className="text-white font-bold" numberOfLines={1}>{camp.title}</Text>
-                    <Text className="text-gray-400 text-xs mt-1">${camp.budget_min}-${camp.budget_max}</Text>
+                    <Text className="text-gray-400 text-xs mt-1">{formatInrRange(camp.budget_min, camp.budget_max)}</Text>
                   </View>
                   {isInviting ? (
                     <ActivityIndicator size="small" color="#7c3aed" />

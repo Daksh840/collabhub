@@ -76,10 +76,7 @@ export const aiController = {
   async refreshMatches(req: Request, res: Response, next: NextFunction) {
     try {
       const { influencerId } = req.params;
-      // Triggers the queue in reality, here we can manually invoke it if bull is absent:
-      // await matchingService.updateInfluencerEmbedding(influencerId);
-      // But we will enqueue this properly when workers are set up.
-      // For now we'll just return acknowledged.
+      // Enqueue the embedding update to the worker queue
       
       const { Queue } = await import('bullmq');
       const { redis } = await import('../config/redis');

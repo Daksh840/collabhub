@@ -5,81 +5,43 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "scheme": "collabhub",
     "userInterfaceStyle": "automatic",
+    "scheme": "collabhub",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0f0a1e"
-    },
-    "assetBundlePatterns": ["**/*"],
-    "ios": {
-      "bundleIdentifier": "com.collabhub.app",
-      "buildNumber": "1",
-      "supportsTablet": true,
-      "infoPlist": {
-        "NSCameraUsageDescription": "CollabHub needs camera access to capture photos for your profile and content.",
-        "NSPhotoLibraryUsageDescription": "CollabHub needs photo library access to upload images for campaigns and portfolios.",
-        "NSFaceIDUsageDescription": "CollabHub uses Face ID to securely authenticate payments.",
-        "UIBackgroundModes": ["remote-notification"]
-      }
+      "backgroundColor": "#121212"
     },
     "android": {
       "package": "com.collabhub.app",
-      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0f0a1e"
+        "backgroundColor": "#121212"
       },
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
-        "READ_MEDIA_IMAGES",
-        "RECEIVE_BOOT_COMPLETED",
-        "VIBRATE",
-        "USE_BIOMETRIC",
-        "USE_FINGERPRINT"
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
       ]
-    },
-    "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
-      "expo-font",
       [
-        "expo-notifications",
+        "expo-build-properties",
         {
-          "icon": "./assets/notification-icon.png",
-          "color": "#7c3aed"
+          "android": {
+            "minSdkVersion": 24,
+            "compileSdkVersion": 34,
+            "targetSdkVersion": 34
+          }
         }
-      ],
-      [
-        "@sentry/react-native/expo",
-        {
-          "organization": "collabhub",
-          "project": "collabhub-mobile"
-        }
-      ],
-      "sentry-expo"
+      ]
     ],
-    "updates": {
-      "url": "https://u.expo.dev/b5825704-206e-4e47-a8b2-132d4b9758cb"
-    },
-    "runtimeVersion": {
-      "policy": "sdkVersion"
-    },
-    "experiments": {
-      "typedRoutes": true
-    },
     "extra": {
-      "router": {
-        "origin": false
-      },
       "eas": {
-        "projectId": "b5825704-206e-4e47-a8b2-132d4b9758cb"
+        "projectId": "12345678-abcd-1234-abcd-1234567890ab"
       }
     }
   }

@@ -3,9 +3,14 @@ import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, TextInput, M
 import { useRouter } from 'expo-router';
 import { Card, Button, Badge } from '@collab-hub/ui-components';
 import { useCampaigns, useToggleSaveCampaign } from '../../src/hooks/useCampaigns';
-import { Campaign } from '@collab-hub/shared-types';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  formatInrRange,
+  formatPlatformLabel,
+  INDIA_CAMPAIGN_PLATFORMS,
+  INDIA_NICHES,
+} from '../../src/config/market';
 
 export default function DiscoverScreen() {
   const router = useRouter();
@@ -14,11 +19,11 @@ export default function DiscoverScreen() {
   const [showFilters, setShowFilters] = useState(false);
   const [activePlatform, setActivePlatform] = useState('');
   const [activeNiche, setActiveNiche] = useState('');
-  const [activeSort, setActiveSort] = useState('match');
+  const [activeSort, setActiveSort] = useState('match_score');
   const [budgetMin, setBudgetMin] = useState('');
   const [budgetMax, setBudgetMax] = useState('');
 
-  const { data, isLoading, refetch } = useCampaigns(filters);
+  const { data, isLoading } = useCampaigns(filters);
   const { mutate: toggleSave } = useToggleSaveCampaign();
 
   // Debounced search
@@ -44,7 +49,7 @@ export default function DiscoverScreen() {
       niche: activeNiche || undefined,
       minBudget: budgetMin ? Number(budgetMin) : undefined,
       maxBudget: budgetMax ? Number(budgetMax) : undefined,
-      sort: activeSort === 'newest' ? 'created_at' : activeSort === 'budget' ? 'budget_max' : undefined,
+      sort: activeSort,
     }));
     setShowFilters(false);
   };
@@ -65,8 +70,8 @@ export default function DiscoverScreen() {
           <Text className="text-gray-400 text-sm mb-3">{item.brand_profiles?.company_name || 'Brand'}</Text>
           
           <View className="flex-row items-center mb-3 flex-wrap">
-            {item.platforms?.map((p: string) => (
-              <Badge key={p} label={p} variant="neutral" />
+            {(item.platforms || (item.platform ? [item.platform] : [])).map((platform: string) => (
+              <Badge key={platform} label={formatPlatformLabel(platform)} variant="neutral" />
             ))}
           </View>
         </View>
@@ -89,14 +94,16 @@ export default function DiscoverScreen() {
       <View className="flex-row justify-between items-center pt-3 border-t border-white/10">
         <View>
           <Text className="text-gray-500 text-xs text-uppercase font-bold tracking-wider mb-1">Budget</Text>
-          <Text className="text-white font-bold">${item.budget_min} - ${item.budget_max}</Text>
+          <Text className="text-white font-bold">{formatInrRange(item.budget_min, item.budget_max)}</Text>
         </View>
         <View className="items-end">
           <Text className="text-gray-500 text-xs text-uppercase font-bold tracking-wider mb-1">Deadline or Match</Text>
           <Text className="text-green-400 font-bold">
             {activeSort === 'deadline' 
               ? new Date(item.application_deadline).toLocaleDateString() 
-              : '94% Match'}
+              : item.match_score != null
+                ? `${Math.round(item.match_score)}% Match`
+                : 'Recommended'}
           </Text>
         </View>
       </View>
@@ -174,9 +181,9 @@ export default function DiscoverScreen() {
               <Text className="text-gray-400 font-semibold mb-3">Sort By</Text>
               <View className="flex-row flex-wrap mb-6">
                 {[
-                  { id: 'match', label: 'AI Match Score' },
+                  { id: 'match_score', label: 'AI Match Score' },
                   { id: 'newest', label: 'Newest' },
-                  { id: 'budget', label: 'Budget: High to Low' },
+                  { id: 'budget_high', label: 'Budget: High to Low' },
                   { id: 'deadline', label: 'Deadline' }
                 ].map(sort => (
                   <TouchableOpacity
@@ -197,18 +204,18 @@ export default function DiscoverScreen() {
 
               <Text className="text-gray-400 font-semibold mb-3">Platform</Text>
               <View className="flex-row flex-wrap mb-6">
-                {['Instagram', 'TikTok', 'YouTube', 'Twitter'].map(plat => (
+                {INDIA_CAMPAIGN_PLATFORMS.map((platform) => (
                   <TouchableOpacity
-                    key={plat}
-                    onPress={() => setActivePlatform(p => p === plat ? '' : plat)}
+                    key={platform.value}
+                    onPress={() => setActivePlatform((value) => value === platform.value ? '' : platform.value)}
                     className={`px-4 py-2 rounded-full mr-3 mb-3 border ${
-                      activePlatform === plat 
+                      activePlatform === platform.value 
                       ? 'bg-primary-500/20 border-primary-500' 
                       : 'bg-transparent border-gray-700'
                     }`}
                   >
-                    <Text className={activePlatform === plat ? 'text-primary-300' : 'text-gray-400'}>
-                      {plat}
+                    <Text className={activePlatform === platform.value ? 'text-primary-300' : 'text-gray-400'}>
+                      {platform.label}
                     </Text>
                   </TouchableOpacity>
                 ))}
@@ -216,7 +223,7 @@ export default function DiscoverScreen() {
 
               <Text className="text-gray-400 font-semibold mb-3">Niche</Text>
               <View className="flex-row flex-wrap mb-6">
-                {['Beauty', 'Tech', 'Fitness', 'Gaming', 'Fashion'].map(n => (
+                {INDIA_NICHES.map(n => (
                   <TouchableOpacity
                     key={n}
                     onPress={() => setActiveNiche(prev => prev === n ? '' : n)}
@@ -233,7 +240,7 @@ export default function DiscoverScreen() {
                 ))}
               </View>
 
-              <Text className="text-gray-400 font-semibold mb-3">Budget Range ($)</Text>
+              <Text className="text-gray-400 font-semibold mb-3">Budget Range (₹)</Text>
               <View className="flex-row items-center space-x-4 mb-6">
                 <TextInput
                   placeholder="Min"
@@ -263,7 +270,7 @@ export default function DiscoverScreen() {
                 onPress={() => {
                   setActivePlatform('');
                   setActiveNiche('');
-                  setActiveSort('match');
+                  setActiveSort('match_score');
                   setBudgetMin('');
                   setBudgetMax('');
                   setFilters({ page: 1, limit: 10, search: '' });

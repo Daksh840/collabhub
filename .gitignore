@@ -69,3 +69,13 @@ coverage/
 *.tgz
 .cache/
 tmp/
+
+# ===========================
+# Local tooling
+# ===========================
+.claude/
+lint-results.txt
+lint-final.txt
+lint-final-utf8.txt
+lint.json
+get-lint-errors.js

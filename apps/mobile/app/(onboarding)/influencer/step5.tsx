@@ -51,12 +51,39 @@ export default function InfluencerStep5() {
 
     setIsSubmitting(true);
     try {
-      // In production, upload images to Supabase Storage, then save URLs to profile
-      // For now, mark onboarding as completed
-      await api.patch('/users/me', { onboarding_completed: true });
+      // Upload images to Supabase Storage
+      const { supabase } = await import('../../../src/config/supabase');
+      const uploadedUrls: string[] = [];
+      
+      for (const uri of images) {
+        const fileExt = uri.split('.').pop() || 'jpg';
+        const fileName = `portfolio_${Date.now()}_${Math.random().toString(36).substring(7)}.${fileExt}`;
+        
+        try {
+          const response = await fetch(uri);
+          const blob = await response.blob();
+          
+          await supabase.storage
+            .from('portfolios')
+            .upload(fileName, blob, { contentType: `image/${fileExt}` });
+            
+          const { data: publicUrlData } = supabase.storage
+            .from('portfolios')
+            .getPublicUrl(fileName);
+            
+          uploadedUrls.push(publicUrlData.publicUrl);
+        } catch (e) {
+          console.warn('Failed to upload image:', e);
+        }
+      }
+
+      await api.patch('/users/me', { 
+        onboarding_completed: true,
+        preferences: { portfolio_images: uploadedUrls } 
+      });
       updateProfile({ onboarding_completed: true });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.replace('/(tabs)');
+      router.replace('/(tabs)' as any);
     } catch (err: any) {
       Alert.alert('Error', err.response?.data?.error || 'Failed to complete onboarding');
     } finally {

@@ -5,12 +5,13 @@ import { Card, Button, Badge } from '@collab-hub/ui-components';
 import { useCreateCampaign, useGenerateCampaignBrief } from '../../src/hooks/useCampaigns';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { INDIA_CAMPAIGN_PLATFORMS, INDIA_NICHES, formatInr, formatInrRange } from '../../src/config/market';
 
 const STEPS = ['Basics', 'Content', 'Target', 'Budget', 'AI Brief', 'Review'];
 
 const GOALS = ['Brand Awareness', 'Sales', 'UGC', 'Engagement', 'Product Launch'];
-const PLATFORMS = ['Instagram', 'TikTok', 'YouTube', 'Both'];
-const NICHES = ['Beauty', 'Tech', 'Fitness', 'Gaming', 'Fashion', 'Food', 'Travel', 'Lifestyle', 'Finance', 'Education'];
+const PLATFORMS = INDIA_CAMPAIGN_PLATFORMS.map((platform) => platform.label);
+const NICHES = [...INDIA_NICHES];
 const SIZES = ['Nano (1K-10K)', 'Micro (10K-50K)', 'Mid (50K-500K)', 'Macro (500K+)'];
 
 export default function CreateCampaignScreen() {
@@ -31,7 +32,7 @@ export default function CreateCampaignScreen() {
     niche_targets: [] as string[],
     influencer_sizes: [] as string[],
     influencer_count: '5',
-    target_countries: [''],
+    target_countries: ['India'],
     audience_age_min: '18',
     audience_age_max: '45',
     budget_min: '',
@@ -294,7 +295,7 @@ export default function CreateCampaignScreen() {
       {form.target_countries.map((c, idx) => (
         <View key={idx} className="flex-row items-center mb-3">
           <TextInput
-            placeholder="e.g. United States"
+            placeholder="e.g. India"
             placeholderTextColor="#6b7280"
             value={c}
             onChangeText={v => updateListItem('target_countries', idx, v)}
@@ -320,7 +321,7 @@ export default function CreateCampaignScreen() {
       <View>
         <Text className="text-white font-bold text-xl mb-6">Budget & Timeline</Text>
 
-        <Text className="text-gray-400 font-semibold mb-3">Budget per Influencer ($)</Text>
+        <Text className="text-gray-400 font-semibold mb-3">Budget per Creator (INR)</Text>
         <View className="flex-row items-center space-x-4 mb-4">
           <TextInput
             placeholder="Min"
@@ -344,10 +345,10 @@ export default function CreateCampaignScreen() {
         <Card variant="outline" className="mb-6 border-primary-500/20 bg-primary-500/5">
           <View className="flex-row justify-between items-center">
             <Text className="text-gray-400 font-semibold">Estimated Total Budget</Text>
-            <Text className="text-white font-bold text-xl">${estTotal.toLocaleString()}</Text>
+            <Text className="text-white font-bold text-xl">{formatInr(estTotal)}</Text>
           </View>
           <Text className="text-gray-500 text-xs mt-1">
-            Based on ${form.budget_max || 0}/influencer × {form.influencer_count || 1} influencers
+            Based on {formatInr(Number(form.budget_max) || 0)}/creator x {form.influencer_count || 1} creators
           </Text>
         </Card>
 
@@ -454,7 +455,9 @@ export default function CreateCampaignScreen() {
         </Card>
         <Card variant="outline" className="flex-1">
           <Text className="text-gray-400 text-xs font-bold">Budget</Text>
-          <Text className="text-white font-bold mt-1">${form.budget_min} - ${form.budget_max}</Text>
+          <Text className="text-white font-bold mt-1">
+            {formatInrRange(Number(form.budget_min) || 0, Number(form.budget_max) || 0)}
+          </Text>
         </Card>
       </View>
 
@@ -523,7 +526,7 @@ export default function CreateCampaignScreen() {
 
         {/* Step content */}
         <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
-          {stepRenderers[step]()}
+          {stepRenderers[step]?.()}
         </ScrollView>
 
         {/* Navigation buttons */}

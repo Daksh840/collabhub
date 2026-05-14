@@ -1,81 +1,91 @@
 import { Router } from 'express';
-import { stripe } from '../config/stripe';
-import { supabaseAdmin } from '../config/supabase';
 import { paymentService } from '../services/payment.service';
+import { supabaseAdmin } from '../config/supabase';
+import { logger } from '../utils/logger';
 
-const router = Router();
+export const webhookRouter = Router();
 
-router.post('/stripe', async (req, res) => {
-  const sig = req.headers['stripe-signature'] as string;
-  const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-  if (!endpointSecret) {
-    console.warn('⚠️ Stripe webhook secret not configured.');
-    return res.status(400).send('Webhook secret missing');
-  }
-
-  let event;
+webhookRouter.post('/razorpay', async (req, res) => {
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
-  } catch (err: any) {
-    console.error(`⚠️ Stripe Webhook Error: ${err.message}`);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
-  }
+    const signature = req.headers['x-razorpay-signature'] as string;
+    const bodyStr = req.body.toString('utf8');
 
-  try {
-    switch (event.type) {
-      case 'payment_intent.succeeded': {
-        const paymentIntent = event.data.object as any;
-        const contractId = paymentIntent.metadata?.contractId;
-
-        if (contractId) {
-          await supabaseAdmin
-            .from('payments')
-            .update({ status: 'held' })
-            .eq('stripe_payment_intent_id', paymentIntent.id);
-          
-          console.log(`[Webhook] Payment held in escrow for contract ${contractId}`);
-        }
-        break;
-      }
-      
-      case 'transfer.created': {
-        const transfer = event.data.object as any;
-        const contractId = transfer.metadata?.contractId;
-        console.log(`[Webhook] Transfer created successfully for contract ${contractId}`);
-        break;
-      }
-
-      case 'payment_intent.payment_failed': {
-        const failedIntent = event.data.object as any;
-        const contractId = failedIntent.metadata?.contractId;
-        console.log(`[Webhook] Payment FAILED for contract ${contractId}`);
-
-        if (contractId) {
-          // Mark the payment record as failed
-          await supabaseAdmin
-            .from('payments')
-            .update({ status: 'pending' })
-            .eq('stripe_payment_intent_id', failedIntent.id);
-        }
-        break;
-      }
-
-      case 'account.updated': {
-        const account = event.data.object as any;
-        console.log(`[Webhook] Connect account ${account.id} updated — details_submitted: ${account.details_submitted}, charges_enabled: ${account.charges_enabled}`);
-        break;
-      }
-
-      default:
-        console.log(`Unhandled event type ${event.type}`);
+    // Validate HMAC signature — returns false if invalid
+    const isValid = paymentService.handleWebhook(bodyStr, signature);
+    if (!isValid) {
+      res.status(400).send('Invalid signature');
+      return;
     }
 
-    res.json({ received: true });
-  } catch (error) {
-    console.error(`Error processing webhook ${event.type}:`, error);
-    res.status(500).json({ error: 'Webhook handler failed' });
+    const event = JSON.parse(bodyStr);
+
+    switch (event.event) {
+      case 'payment.captured': {
+        const payment = event.payload.payment.entity;
+        // Match by Razorpay order_id stored in razorpay_order_id column
+        await supabaseAdmin
+          .from('payments')
+          .update({ status: 'held' })
+          .eq('razorpay_order_id', payment.order_id);
+        break;
+      }
+      case 'payment.failed': {
+        const payment = event.payload.payment.entity;
+        await supabaseAdmin
+          .from('payments')
+          .update({ status: 'failed' })
+          .eq('razorpay_order_id', payment.order_id);
+        logger.error(`Payment failed for order: ${payment.order_id}`);
+        break;
+      }
+      case 'subscription.activated': {
+        const sub = event.payload.subscription.entity;
+        // Match by Razorpay subscription id stored in razorpay_subscription_id column
+        await supabaseAdmin
+          .from('subscriptions')
+          .update({ status: 'active' })
+          .eq('razorpay_subscription_id', sub.id);
+        break;
+      }
+      case 'subscription.charged': {
+        // Subscription auto-renewed; no action needed — status stays 'active'
+        const sub = event.payload.subscription.entity;
+        logger.info(`Subscription ${sub.id} charged successfully.`);
+        break;
+      }
+      case 'subscription.cancelled': {
+        const sub = event.payload.subscription.entity;
+        await supabaseAdmin
+          .from('subscriptions')
+          .update({ status: 'canceled', plan_id: 'free' })
+          .eq('razorpay_subscription_id', sub.id);
+        break;
+      }
+      case 'payout.processed': {
+        const payout = event.payload.payout.entity;
+        // Match by Razorpay payout id stored in razorpay_payout_id column
+        await supabaseAdmin
+          .from('payments')
+          .update({ status: 'released' })
+          .eq('razorpay_payout_id', payout.id);
+        break;
+      }
+      case 'payout.failed': {
+        const payout = event.payload.payout.entity;
+        logger.error(`Payout failed: ${payout.id}`);
+        await supabaseAdmin
+          .from('payments')
+          .update({ status: 'payout_failed' })
+          .eq('razorpay_payout_id', payout.id);
+        break;
+      }
+      default:
+        logger.info(`Unhandled Razorpay event: ${event.event}`);
+    }
+
+    res.status(200).send('OK');
+  } catch (err) {
+    logger.error('Razorpay Webhook Error', { error: err });
+    res.status(500).send('Error');
   }
 });
-
-export { router as webhookRouter };

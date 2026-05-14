@@ -53,7 +53,8 @@ jobs:
         env:
           NODE_ENV: test
 
-  eas-preview:
+  # Android-only preview build — triggered on every push to main
+  eas-preview-android:
     needs: lint-and-test
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -82,11 +83,19 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Build Preview (Android + iOS)
+      - name: Build Preview APK (Android only)
         working-directory: apps/mobile
-        run: eas build --platform all --profile preview --non-interactive
+        run: eas build --platform android --profile preview --non-interactive
 
-  eas-production:
+      - name: Discord Notification
+        if: success()
+        run: |
+          curl -H "Content-Type: application/json" \
+            -d '{"content": "🤖 Android Preview APK built successfully via EAS!"}' \
+            ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+  # Android-only production build + Google Play submission — triggered on GitHub release
+  eas-production-android:
     needs: lint-and-test
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
@@ -115,8 +124,15 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Build Production + Submit to Stores
+      - name: Build Production AAB + Submit to Google Play
         working-directory: apps/mobile
         run: |
-          eas build --platform all --profile production --non-interactive
-          eas submit --platform all --profile production --non-interactive
+          eas build --platform android --profile production --non-interactive
+          eas submit --platform android --profile production --non-interactive
+
+      - name: Discord Notification
+        if: success()
+        run: |
+          curl -H "Content-Type: application/json" \
+            -d '{"content": "🚀 Android Production build submitted to Google Play!"}' \
+            ${{ secrets.DISCORD_WEBHOOK_URL }}

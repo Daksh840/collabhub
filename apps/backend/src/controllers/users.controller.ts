@@ -78,7 +78,7 @@ export async function updateBrandProfile(req: AuthenticatedRequest, res: Respons
 export async function getUserById(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const { id } = req.params;
-    const user = await usersService.getUserById(id);
+    const user = await usersService.getUserById(id as string);
     res.json({ data: user });
   } catch (err) { 
     next(err); 

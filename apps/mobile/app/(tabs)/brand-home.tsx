@@ -7,6 +7,7 @@ import { useAuthStore } from '../../src/stores/authStore';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatInr } from '../../src/config/market';
 
 export default function BrandHomeScreen() {
   const router = useRouter();
@@ -77,7 +78,7 @@ export default function BrandHomeScreen() {
             <Card className="flex-1" variant="outline">
               <View className="items-center">
                 <Ionicons name="wallet" size={20} color="#60a5fa" />
-                <Text className="text-2xl font-bold text-white mt-2">${stats?.totalSpent || 0}</Text>
+                <Text className="text-2xl font-bold text-white mt-2">{formatInr(stats?.totalSpent)}</Text>
                 <Text className="text-gray-400 text-xs mt-1">Total Spent</Text>
               </View>
             </Card>

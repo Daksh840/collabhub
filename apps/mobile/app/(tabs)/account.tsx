@@ -130,10 +130,10 @@ export default function AccountScreen() {
                 onPress={() => {
                   Alert.alert(
                     'Upgrade to Pro',
-                    'Pro Plan ($49/mo):\n\n• Unlimited campaigns\n• Advanced analytics\n• Priority support\n• Team collaboration\n• API access',
+                    'Growth Plan (₹5,999/mo):\n\n• More active campaigns\n• Advanced analytics\n• Priority support\n• Team collaboration\n• API access',
                     [
                       { text: 'Cancel', style: 'cancel' },
-                      { text: 'Upgrade Now', onPress: () => Alert.alert('Redirecting', 'Opening payment page...') },
+                      { text: 'Upgrade Now', onPress: () => router.push('/(app)/subscription/plans' as any) },
                     ]
                   );
                 }}
@@ -194,12 +194,12 @@ export default function AccountScreen() {
                   [
                     { text: 'Cancel', style: 'cancel' },
                     {
-                      text: 'Credit/Debit Card',
-                      onPress: () => Alert.alert('Card Setup', 'Card payment integration will connect to Stripe. Please ensure your Stripe account is configured in the backend.'),
+                      text: 'UPI / Card',
+                      onPress: () => Alert.alert('Razorpay Checkout', 'Payments are collected through Razorpay with UPI, cards, and netbanking support for Indian brands.'),
                     },
                     {
                       text: 'Bank Transfer',
-                      onPress: () => Alert.alert('Bank Transfer', 'Bank transfer setup requires account verification. Contact support@collabhub.com for assistance.'),
+                      onPress: () => Alert.alert('Bank Transfer', 'Bank transfer setup requires account verification. Contact support@collabhub.in for assistance.'),
                     },
                   ]
                 );
@@ -247,11 +247,11 @@ export default function AccountScreen() {
                   { text: 'Cancel', style: 'cancel' },
                   {
                     text: 'Email Support',
-                    onPress: () => Linking.openURL('mailto:support@collabhub.com'),
+                    onPress: () => Linking.openURL('mailto:support@collabhub.in'),
                   },
                   {
                     text: 'FAQs',
-                    onPress: () => Linking.openURL('https://collabhub.com/faq'),
+                    onPress: () => Linking.openURL('https://collabhub.in/faq'),
                   },
                 ]);
               },
@@ -259,7 +259,7 @@ export default function AccountScreen() {
             {
               icon: 'document-text-outline' as const,
               label: 'Terms & Conditions',
-              action: () => Linking.openURL('https://collabhub.com/terms'),
+              action: () => Linking.openURL('https://collabhub.in/terms'),
             },
           ].map((item, idx) => (
             <TouchableOpacity

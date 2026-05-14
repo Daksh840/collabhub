@@ -27,13 +27,19 @@ const campaignBodySchema = z.object({
   budget_min: z.number().min(0).optional(),
   budget_max: z.number().min(0).optional(),
   requirements: z.array(z.string()).optional(),
-  application_deadline: z.string().datetime().optional(),
-  campaign_start: z.string().datetime().optional(),
-  campaign_end: z.string().datetime().optional(),
+  deliverables: z.array(z.string()).optional(),
+  application_deadline: z.string().optional(),
+  campaign_start: z.string().optional(),
+  campaign_end: z.string().optional(),
   goals: z.array(z.string()).optional(),
   dos_and_donts: z.array(z.string()).optional(),
+  influencer_count: z.number().min(1).optional(),
+  influencer_sizes: z.array(z.string()).optional(),
+  audience_age_min: z.number().min(0).optional(),
+  audience_age_max: z.number().min(0).optional(),
+  ai_brief: z.string().optional(),
   status: z.enum(['draft', 'active']).optional()
-});
+}).passthrough();
 
 export async function listCampaigns(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {

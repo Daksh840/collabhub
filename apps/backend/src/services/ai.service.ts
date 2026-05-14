@@ -1,8 +1,9 @@
 /**
- * AI service — OpenAI GPT-4o integration for matching, generation, and suggestions.
+ * AI service — OpenAI integration for influencer matching, media kit generation,
+ * and campaign template suggestions. Uses gpt-3.5-turbo by default for cost control.
  */
 
-import { openai } from '../config/openai';
+import { openai, AI_MODEL } from '../config/openai';
 import { supabaseAdmin } from '../config/supabase';
 import { createAppError } from '../middleware/errorHandler';
 
@@ -74,7 +75,7 @@ export const aiService = {
 
     // 3. Score using GPT-4o JSON mode
     const response = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      model: AI_MODEL,
       messages: [
         {
           role: "system",
@@ -91,7 +92,7 @@ export const aiService = {
     try {
       // The prompt asks for an array but JSON mode requires an object wrapper
       // Assuming GPT returns { "matches": [ { id, score, reasoning } ] }
-      const content = JSON.parse(response.choices[0].message.content || '{"matches":[]}');
+      const content = JSON.parse(response.choices?.[0]?.message?.content || '{"matches":[]}');
       const scoredMatches = content.matches || content;
 
       // Filter, sort, map back to DB objects, and limit
@@ -133,7 +134,7 @@ export const aiService = {
     `;
 
     const response = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      model: AI_MODEL,
       messages: [
         {
           role: "system",
@@ -144,7 +145,7 @@ export const aiService = {
       response_format: { type: "json_object" },
     });
 
-    const result = JSON.parse(response.choices[0].message.content || '{"pitch": ""}');
+    const result = JSON.parse(response.choices?.[0]?.message?.content || '{"pitch": ""}');
     
     // Save generated pitch to profile
     if (result.pitch) {
@@ -169,7 +170,7 @@ export const aiService = {
     `;
 
     const response = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || 'gpt-4o',
+      model: AI_MODEL,
       messages: [
         {
           role: "system",
@@ -180,6 +181,6 @@ export const aiService = {
       response_format: { type: "json_object" },
     });
 
-    return JSON.parse(response.choices[0].message.content || '{}');
+    return JSON.parse(response.choices?.[0]?.message?.content || '{}');
   }
 };

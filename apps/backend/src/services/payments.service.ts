@@ -148,7 +148,7 @@ export const paymentsService = {
           influencer_id: influencerId,
           amount: amountCents / 100,
           currency: 'USD',
-          status: PaymentStatus.PROCESSED,
+          status: PaymentStatus.RELEASED,
           type: PaymentType.MILESTONE_PAYOUT,
           stripe_transfer_id: transfer.id
         });
@@ -185,15 +185,16 @@ export const paymentsService = {
 
     // 2. Create Express account if they don't have one
     if (!accountId) {
+      const u = Array.isArray(influencer.user) ? influencer.user[0] : influencer.user;
       const account = await stripe.accounts.create({
         type: 'express',
-        email: influencer.user.email,
+        email: u!.email,
         capabilities: {
           transfers: { requested: true },
         },
         business_profile: {
           url: `${process.env.FRONTEND_URL || 'https://collabhub.in'}/influencer/${influencer.id}`,
-          name: `${influencer.user.first_name} ${influencer.user.last_name}`,
+          name: `${u!.first_name} ${u!.last_name}`,
         }
       });
 
@@ -260,7 +261,7 @@ export const paymentsService = {
 
     // Handle events
     switch (event.type) {
-      case 'payment_intent.succeeded':
+      case 'payment_intent.succeeded': {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
         // The client confirm logic handles this for faster UX, but we can do a background sync here
         if (paymentIntent.metadata.campaignId) {
@@ -270,16 +271,18 @@ export const paymentsService = {
             .eq('stripe_payment_intent_id', paymentIntent.id);
         }
         break;
+      }
 
-      case 'payment_intent.payment_failed':
+      case 'payment_intent.payment_failed': {
         const failedIntent = event.data.object as Stripe.PaymentIntent;
         await supabaseAdmin
           .from('payments')
           .update({ status: PaymentStatus.FAILED })
           .eq('stripe_payment_intent_id', failedIntent.id);
         break;
+      }
 
-      case 'account.updated':
+      case 'account.updated': {
         const account = event.data.object as Stripe.Account;
         // If an influencer finished onboarding
         if (account.details_submitted) {
@@ -287,6 +290,7 @@ export const paymentsService = {
           console.log(`Stripe Account ${account.id} finished onboarding`);
         }
         break;
+      }
 
       default:
         console.log(`Unhandled event type ${event.type}`);

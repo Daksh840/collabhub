@@ -145,8 +145,8 @@ export const notificationsService = {
 
       if (!tokens || tokens.length === 0) return;
 
-      let messages: ExpoPushMessage[] = [];
-      for (let pushToken of tokens) {
+      const messages: ExpoPushMessage[] = [];
+      for (const pushToken of tokens) {
         if (!Expo.isExpoPushToken(pushToken.token)) continue;
         
         messages.push({
@@ -158,8 +158,8 @@ export const notificationsService = {
         });
       }
 
-      let chunks = expo.chunkPushNotifications(messages);
-      for (let chunk of chunks) {
+      const chunks = expo.chunkPushNotifications(messages);
+      for (const chunk of chunks) {
         await expo.sendPushNotificationsAsync(chunk);
       }
     } catch (e) {

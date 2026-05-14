@@ -17,7 +17,7 @@ export const apiLimiter = rateLimit({
 /** Authenticated user limiter — 1000 requests per minute per user */
 export const authenticatedLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
-  max: 1000,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => (req as any).userId || req.ip || 'unknown',

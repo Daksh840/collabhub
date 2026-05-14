@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
-import { supabase } from '../../lib/supabase';
+import { supabase } from '../config/supabase';
 import { useAuthStore } from '../stores/authStore';
 
 Notifications.setNotificationHandler({

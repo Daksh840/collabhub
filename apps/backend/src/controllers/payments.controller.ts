@@ -76,7 +76,7 @@ export const paymentController = {
     }
   },
 
-  // --- STRIPE CONNECT ---
+  // --- RAZORPAY CONNECT / PAYOUTS ---
   
   // POST /api/v1/connect/onboard
   async onboardConnect(req: AuthenticatedRequest, res: Response, next: NextFunction) {
